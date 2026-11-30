@@ -1,0 +1,75 @@
+[h1]Sun's Time Tweaks[/h1]
+
+Comrade, the republic's clocks are a mess.
+
+People give up at the bus stop after an hour. Long metro rides dump them home like they never boarded. Factories only get eight hours of work while free time eats half the day. For the good of our nation, that will not do.
+
+By default every timer stays at stock values. When you are ready to crush those weak norms, research mandates at headquarters ([b]$TYPE_SOVIET[/b]). They stretch the working day from 8 to 12 hours by default (configurable), teach citizens to wait 2 hours at the stop instead of 1 (configurable), and tolerate longer journeys before morale suffers (configurable). Cancel mandates restore the old schedule. Policies are also reversible and there is an option to research a cancellation.
+
+We introduce the following mandates under HQ research:
+[table]
+[tr][th]Mandate[/th][th]What it does (defaults; change in suntime.ini)[/th][/tr]
+[tr][td]The Soviet worker[/td][td]Study node. Unlocks the labour and commute tree (no timer change by itself).[/td][/tr]
+[tr][td]Extended working day[/td][td]Work 8 to 12h, free time 16 to 12h by default.[/td][/tr]
+[tr][td]Return to standard working day[/td][td]Cancels the extended day. Restores 8h work and 16h free time.[/td][/tr]
+[tr][td]Orderly waiting discipline[/td][td]Station wait 1 to 2h by default.[/td][/tr]
+[tr][td]Long distance assignment tolerance[/td][td]Ride max 4 to 8h, travel soft cap 5 to 10h by default.[/td][/tr]
+[tr][td]Strict travel norms[/td][td]Cancels the travel mandates. Restores 1h wait, 4h ride, 5h soft cap.[/td][/tr]
+[/table]
+
+Defaults on the field:
+[table]
+[tr][th]Front[/th][th]Before (weak)[/th][th]After (glorious)[/th][/tr]
+[tr][td]Work block[/td][td]8h[/td][td]12h[/td][/tr]
+[tr][td]Free block[/td][td]16h[/td][td]12h[/td][/tr]
+[tr][td]Station wait[/td][td]1h[/td][td]2h[/td][/tr]
+[tr][td]Ride max[/td][td]4h[/td][td]8h[/td][/tr]
+[tr][td]Travel soft cap[/td][td]5h[/td][td]10h[/td][/tr]
+[/table]
+
+Hour targets live in [b]suntime.ini[/b] as [b]adjusted_*_hours[/b]. Research descriptions and the citizen info panel use those same numbers.
+
+HQ research mandates are togglable. Set [b]always_on = 1[/b] if you want the adjusted hours with no HQ research. If you want the adjusted hours without lore friendly research titles and descriptions, set [b]lore_friendly = 0[/b] in [b]suntime.ini[/b].
+
+Mandate UI text: English, Russian, German, Polish, and Simplified Chinese (follows the game language; override with [b]ui_language[/b] in [b]suntime.ini[/b]).
+
+Crush the old clock. Rebuild the day.
+
+[h2]Requirements[/h2]
+[list]
+[*] Workers & Resources: Soviet Republic [b]1.2.0.9[/b]
+[*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url] [b]or[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838038411]Republic Mod Loader[/url] (RML). Use one loader, not both.
+[*] Start through the loader, not plain Steam Play
+[/list]
+
+[h2]Install[/h2]
+[olist]
+[*] Subscribe to this item and install TesmioLoader or Republic Mod Loader if you do not have one yet.
+[*] Enable [b]suntime[/b] in the launcher. Workshop copies are detected automatically when the loader finds Workshop plugins.
+[*] Launch the game through the loader (Tesmio: [b]tesmiolauncher.exe[/b]; RML: its launcher), not plain Steam Play.
+[*] Edit [b]suntime.ini[/b] from the launcher (or beside the DLL) for hour targets, [b]always_on[/b], and [b]lore_friendly[/b].
+[*] If HQ icons are missing, copy this item's [b]vfs[/b] folder into the loader vfs (Tesmio: [b]tesmioloader/vfs[/b], RML: [b]rml/vfs[/b]).
+[/olist]
+
+[h2]Conflicts[/h2]
+Should work with most mods that edit research material. Our HQ mandates are inserted into Tesmio VFS at launch and do not overwrite the disk [b]research.ini[/b], so trees like Iron Curtain stay intact. After another research mod rebuilds or copies its tree, just relaunch.
+
+Conflicts with any other mod that modifies citizen timings (wait, ride, free time, workday), including Workshop Wait Time and older [b]workday12[/b] / [b]waittimes[/b] plugins. Do not run those alongside suntime.
+
+[h2]Notes[/h2]
+[list]
+[*] Safe to add or remove mid playthrough.
+[*] Does not change the save format by itself (mandate progress is ordinary research).
+[*] Does not touch day/night speed or walking distance.
+[*] Foreign station / customs waits are not covered yet.
+[*] A game patch will break the addresses until this is updated for that build.
+[/list]
+
+[h2]Credits / license[/h2]
+Needs a Tesmio API 4 host: TesmioLoader by MaxLegend (GPL-3.0) or Republic Mod Loader with Tesmio compatibility.
+
+Pattern-scan patching that survives game updates adapted from [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835507564]Wait Time[/url] by jerry_awesome (GPL-3.0).
+
+Source: [url=https://github.com/leesun2000/workshop-suns-time-tweaks]GitHub[/url] (GPL-3.0).
+
+AI assisted disclosure: AI tools helped with development and debugging.

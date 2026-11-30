@@ -1,0 +1,75 @@
+[h1]Sun's Time Tweaks[/h1]
+
+同志，共和国的钟表乱套了。
+
+人们在车站等一小时就放弃。漫长的地铁把他们扔回家，仿佛从未上车。工厂只有八小时工作，闲暇却吃掉半天。为了我们的国家，不能再这样。
+
+默认所有计时保持原版。准备压垮这些软弱规范时，在总部研究指令（[b]$TYPE_SOVIET[/b]）。默认把工作日从 8 拉到 12 小时（可配置），让市民在车站等 2 小时而不是 1 小时（可配置），并在士气受损前容忍更长路程（可配置）。取消指令可恢复旧日程。政策可逆。
+
+我们在总部研究下加入以下指令：
+[table]
+[tr][th]指令[/th][th]作用（默认；在 suntime.ini 中修改）[/th][/tr]
+[tr][td]苏维埃工人[/td][td]学习节点。解锁劳动与通勤树（本身不改计时）。[/td][/tr]
+[tr][td]延长工作日[/td][td]默认工作 8 至 12h，闲暇 16 至 12h。[/td][/tr]
+[tr][td]恢复标准工作日[/td][td]取消延长日。恢复 8h 工作与 16h 闲暇。[/td][/tr]
+[tr][td]有序候车纪律[/td][td]默认车站等待 1 至 2h。[/td][/tr]
+[tr][td]长途派工容忍[/td][td]默认乘车上限 4 至 8h，出行软上限 5 至 10h。[/td][/tr]
+[tr][td]严格出行规范[/td][td]取消出行类指令。恢复 1h 等待、4h 乘车、5h 软上限。[/td][/tr]
+[/table]
+
+现场默认：
+[table]
+[tr][th]项目[/th][th]之前（弱）[/th][th]之后（光荣）[/th][/tr]
+[tr][td]工作段[/td][td]8h[/td][td]12h[/td][/tr]
+[tr][td]闲暇段[/td][td]16h[/td][td]12h[/td][/tr]
+[tr][td]车站等待[/td][td]1h[/td][td]2h[/td][/tr]
+[tr][td]乘车上限[/td][td]4h[/td][td]8h[/td][/tr]
+[tr][td]出行软上限[/td][td]5h[/td][td]10h[/td][/tr]
+[/table]
+
+小时目标在 [b]suntime.ini[/b] 的 [b]adjusted_*_hours[/b]。研究说明与市民面板使用相同数字。
+
+总部指令可开关。[b]always_on = 1[/b] 可无总部研究直接用调整小时。[b]lore_friendly = 0[/b] 用朴素标题。
+
+指令界面文本：英语、俄语、德语、波兰语、简体中文（跟随游戏语言；可在 [b]suntime.ini[/b] 用 [b]ui_language[/b] 强制指定）。
+
+砸碎旧钟。重建一日。
+
+[h2]要求[/h2]
+[list]
+[*] Workers & Resources: Soviet Republic [b]1.2.0.9[/b]
+[*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url] [b]或[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838038411]Republic Mod Loader[/url]（RML）。只用一个加载器。
+[*] 通过加载器启动，不要用普通 Steam Play
+[/list]
+
+[h2]安装[/h2]
+[olist]
+[*] 订阅本物品，并安装 TesmioLoader 或 Republic Mod Loader（如尚未安装）。
+[*] 在启动器中启用 [b]suntime[/b]。
+[*] 通过加载器启动（Tesmio：[b]tesmiolauncher.exe[/b]；RML：其启动器），不要用普通 Steam Play。
+[*] 在启动器（或 DLL 旁）编辑 [b]suntime.ini[/b]：小时、[b]always_on[/b]、[b]lore_friendly[/b]。
+[*] 若缺少总部图标，将本物品的 [b]vfs[/b] 复制到加载器 vfs（Tesmio：[b]tesmioloader/vfs[/b]，RML：[b]rml/vfs[/b]）。
+[/olist]
+
+[h2]冲突[/h2]
+应可与大多数研究模组共存。总部指令在启动时写入 Tesmio VFS，不覆盖磁盘 [b]research.ini[/b]（如 Iron Curtain 树可保持完整）。
+
+与修改市民计时的模组冲突，包括创意工坊 Wait Time 以及旧的 [b]workday12[/b] / [b]waittimes[/b]。请勿与 suntime 同时启用。
+
+[h2]说明[/h2]
+[list]
+[*] 可在游玩中途安全启用或关闭。
+[*] 本身不改存档格式。
+[*] 不改昼夜速度或步行距离。
+[*] 尚未覆盖境外车站 / 海关等待。
+[*] 游戏补丁会破坏地址，直到本插件为该版本更新。
+[/list]
+
+[h2]致谢 / 许可[/h2]
+需要 Tesmio API 4 宿主：MaxLegend 的 TesmioLoader（GPL-3.0），或带 Tesmio 兼容的 Republic Mod Loader。
+
+可在游戏更新后继续命中的特征码扫描改编自 jerry_awesome 的 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835507564]Wait Time[/url]（GPL-3.0）。
+
+源码：[url=https://github.com/leesun2000/workshop-suns-time-tweaks]GitHub[/url]（GPL-3.0）。
+
+AI assisted disclosure: AI tools helped with development and debugging.

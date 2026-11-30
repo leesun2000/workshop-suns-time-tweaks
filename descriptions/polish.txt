@@ -1,0 +1,75 @@
+[h1]Sun's Time Tweaks[/h1]
+
+Towarzyszu, zegary republiki są w ruinie.
+
+Ludzie rezygnują na przystanku już po godzinie. Długie przejazdy metrem zrzucają ich do domu, jakby w ogóle nie weszli. Fabryki dostają tylko osiem godzin pracy, a wolny czas zjada pół doby. Dla dobra naszego narodu tak być nie może.
+
+Domyślnie wszystkie timery zostają na wartościach fabrycznych. Gdy będziecie gotowi zgnieść te słabe normy, zbadajcie dyrektywy w kwaterze ([b]$TYPE_SOVIET[/b]). Wydłużają dzień pracy z 8 do 12 godzin domyślnie (konfigurowalne), uczą obywateli czekać 2 godziny na przystanku zamiast 1 (konfigurowalne) i znosić dłuższe podróże, zanim ucierpi morale (konfigurowalne). Dyrektywy anulujące przywracają stary rozkład. Polityki są odwracalne.
+
+Dodajemy następujące dyrektywy pod badaniami HQ:
+[table]
+[tr][th]Dyrektywa[/th][th]Co robi (domyślnie; zmień w suntime.ini)[/th][/tr]
+[tr][td]Radziecki robotnik[/td][td]Węzeł studiów. Odblokowuje drzewo pracy i dojazdów (sam nie zmienia timerów).[/td][/tr]
+[tr][td]Wydłużony dzień pracy[/td][td]Praca 8 do 12h, wolny czas 16 do 12h domyślnie.[/td][/tr]
+[tr][td]Powrót do standardowego dnia pracy[/td][td]Anuluje wydłużony dzień. Przywraca 8h pracy i 16h wolnego czasu.[/td][/tr]
+[tr][td]Dyscyplina oczekiwania[/td][td]Czekanie na przystanku 1 do 2h domyślnie.[/td][/tr]
+[tr][td]Tolerancja dalekich przydziałów[/td][td]Maks. przejazd 4 do 8h, miękki limit podróży 5 do 10h domyślnie.[/td][/tr]
+[tr][td]Surowe normy podróży[/td][td]Anuluje dyrektywy transportowe. Przywraca 1h czekania, 4h przejazdu, 5h miękkiego limitu.[/td][/tr]
+[/table]
+
+Normy w terenie:
+[table]
+[tr][th]Odcinek[/th][th]Przed (słabo)[/th][th]Po (chwalebnie)[/th][/tr]
+[tr][td]Blok pracy[/td][td]8h[/td][td]12h[/td][/tr]
+[tr][td]Blok wolnego czasu[/td][td]16h[/td][td]12h[/td][/tr]
+[tr][td]Czekanie na przystanku[/td][td]1h[/td][td]2h[/td][/tr]
+[tr][td]Maks. przejazd[/td][td]4h[/td][td]8h[/td][/tr]
+[tr][td]Miękki limit podróży[/td][td]5h[/td][td]10h[/td][/tr]
+[/table]
+
+Cele godzinowe są w [b]suntime.ini[/b] jako [b]adjusted_*_hours[/b]. Opisy badań i panel obywatela używają tych samych liczb.
+
+Dyrektywy HQ są przełączalne. [b]always_on = 1[/b] dla skorygowanych godzin bez badań HQ. [b]lore_friendly = 0[/b] dla zwykłych tytułów.
+
+Tekst UI dyrektyw: angielski, rosyjski, niemiecki, polski i uproszczony chiński (podąża za językiem gry; nadpisz przez [b]ui_language[/b] w [b]suntime.ini[/b]).
+
+Zgniećcie stary zegar. Przebudujcie dobę.
+
+[h2]Wymagania[/h2]
+[list]
+[*] Workers & Resources: Soviet Republic [b]1.2.0.9[/b]
+[*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url] [b]lub[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838038411]Republic Mod Loader[/url] (RML). Jeden loader, nie oba.
+[*] Start przez loader, nie zwykły Steam Play
+[/list]
+
+[h2]Instalacja[/h2]
+[olist]
+[*] Subskrybujcie ten przedmiot i zainstalujcie TesmioLoader lub Republic Mod Loader, jeśli trzeba.
+[*] Włączcie [b]suntime[/b] w launcherze.
+[*] Uruchamiajcie przez loader (Tesmio: [b]tesmiolauncher.exe[/b]; RML: jego launcher), nie Steam Play.
+[*] Edytujcie [b]suntime.ini[/b] w launcherze (lub obok DLL): godziny, [b]always_on[/b], [b]lore_friendly[/b].
+[*] Brak ikon HQ: skopiujcie [b]vfs[/b] tego przedmiotu do vfs loadera (Tesmio: [b]tesmioloader/vfs[/b], RML: [b]rml/vfs[/b]).
+[/olist]
+
+[h2]Konflikty[/h2]
+Powinno działać z większością modów badań. Dyrektywy HQ trafiają do Tesmio VFS i nie nadpisują dyskowego [b]research.ini[/b] (np. Iron Curtain zostaje).
+
+Konflikt z modami timingów obywateli, w tym Workshop Wait Time oraz [b]workday12[/b] / [b]waittimes[/b]. Nie uruchamiajcie ich razem z suntime.
+
+[h2]Uwagi[/h2]
+[list]
+[*] Bezpieczne włączanie/wyłączanie w trakcie rozgrywki.
+[*] Sam nie zmienia formatu zapisu.
+[*] Nie rusza tempa dnia/nocy ani dystansu pieszego.
+[*] Czekanie na zagranicznych stacjach / w odprawie jeszcze nie jest objęte.
+[*] Patch gry zepsuje adresy, dopóki wtyczka nie zostanie zaktualizowana.
+[/list]
+
+[h2]Autorzy / licencja[/h2]
+Potrzebny host Tesmio API 4: TesmioLoader autorstwa MaxLegend (GPL-3.0) lub Republic Mod Loader z kompatybilnością Tesmio.
+
+Odporne na patche skanowanie wzorców zaadaptowane z [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835507564]Wait Time[/url] jerry_awesome (GPL-3.0).
+
+Źródło: [url=https://github.com/leesun2000/workshop-suns-time-tweaks]GitHub[/url] (GPL-3.0).
+
+AI assisted disclosure: AI tools helped with development and debugging.
