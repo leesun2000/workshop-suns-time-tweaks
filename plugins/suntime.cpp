@@ -243,10 +243,9 @@ static bool InstallResearchRefreshHook(void* detour, void** trampolineOut)
         return false;
     }
 
-
-    BYTE* tramp = (BYTE*)VirtualAlloc(NULL, 64, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    BYTE* tramp = AllocNear(target, 64);
     if (!tramp) {
-        Logf("hook FAILED  research refresh    (VirtualAlloc %lu)", GetLastError());
+        Logf("hook FAILED  research refresh    (AllocNear)");
         return false;
     }
 
@@ -264,20 +263,23 @@ static bool InstallResearchRefreshHook(void* detour, void** trampolineOut)
     t += 4;
     *(void**)(tramp + t) = target + stolen;
     t += 8;
+    FlushInstructionCache(GetCurrentProcess(), tramp, t);
 
-    DWORD prot = 0;
-    if (!VirtualProtect(target, stolen, PAGE_EXECUTE_READWRITE, &prot)) {
-        Logf("hook FAILED  research refresh    (VirtualProtect %lu)", GetLastError());
-        VirtualFree(tramp, 0, MEM_RELEASE);
+    BYTE patch[32];
+    if (stolen > sizeof(patch)) {
+        Logf("hook FAILED  research refresh    stolen too large");
         return false;
     }
-    target[0] = 0xFF; target[1] = 0x25;
-    *(DWORD*)(target + 2) = 0;
-    *(void**)(target + 6) = detour;
+    patch[0] = 0xFF; patch[1] = 0x25;
+    *(DWORD*)(patch + 2) = 0;
+    *(void**)(patch + 6) = detour;
     for (size_t i = 14; i < stolen; i++)
-        target[i] = 0x90;
-    VirtualProtect(target, stolen, prot, &prot);
-    FlushInstructionCache(GetCurrentProcess(), target, stolen);
+        patch[i] = 0x90;
+
+    if (!WriteCode(target, patch, stolen, "research refresh")) {
+        Logf("hook FAILED  research refresh    (WriteCode)");
+        return false;
+    }
 
     *trampolineOut = tramp;
     Logf("hook ok      research refresh    target=%p tramp=%p (rip-lea→movabs, %zu bytes)",
@@ -473,7 +475,6 @@ static void EnforceMandateToggles(void* game)
 
     if (!g_toggleSeenInit) {
 
-
         if (ext && std) {
             SetResearchProgress(game, "mandate_shift_standard", 0.0f);
             std = false;
@@ -493,7 +494,6 @@ static void EnforceMandateToggles(void* game)
     const bool patRise = pat && !g_seenPat;
     const bool comRise = com && !g_seenCom;
     const bool strictRise = strict && !g_seenStrict;
-
 
     if (stdRise) {
         SetResearchProgress(game, "mandate_shift_extended", 0.0f);
@@ -594,7 +594,6 @@ static void DiagSanity(const char* tag)
         bad(b);
     }
 
-
     if (g_mandates && g_appliedMask == 0) {
         if (fabsf(g_workHours - VANILLA_WORK_HOURS) > 0.05f ||
             fabsf(g_freeHours - VANILLA_FREE_HOURS) > 0.05f ||
@@ -651,7 +650,6 @@ static void DiagSanity(const char* tag)
         caveBad("freeEnd", fe, expFe);
         caveBad("freeGate", fg, expFg);
 
-
         if (fabsf(g_freeActivity - VANILLA_FREE_ACTIVITY) < 0.05f &&
             fe > g_baseFreeEnd * 1.5f) {
             char b[160];
@@ -662,7 +660,6 @@ static void DiagSanity(const char* tag)
             bad(b);
         }
     }
-
 
     if (g_exeBase && g_diag >= 2) {
         BYTE* site = g_exeBase + kWorkStores[0];
@@ -905,12 +902,10 @@ static void SyncMandates(void* game)
     float type4 = VANILLA_TRAVEL_TYPE4;
     float freeAct = g_targets.freeActivity;
 
-
     if ((mask & M_EXTENDED) && !(mask & M_STANDARD)) {
         work = g_targets.workHours;
         freeH = g_targets.freeHours;
     }
-
 
     if (!(mask & M_STRICT)) {
         if (mask & M_PATIENCE)
@@ -972,16 +967,22 @@ static const char* RipOpName(BYTE op)
 
 static bool WriteCode(void* at, const void* bytes, size_t n, const char* what)
 {
-    DWORD prot = 0;
-    if (!VirtualProtect(at, n, PAGE_EXECUTE_READWRITE, &prot))
-    {
-        Logf("suntime  VirtualProtect failed at %p (%s)", at, what);
+
+    __try {
+        DWORD prot = 0;
+        if (!VirtualProtect(at, n, PAGE_EXECUTE_READWRITE, &prot))
+        {
+            Logf("suntime  VirtualProtect failed at %p (%s)", at, what);
+            return false;
+        }
+        memcpy(at, bytes, n);
+        VirtualProtect(at, n, prot, &prot);
+        FlushInstructionCache(GetCurrentProcess(), at, n);
+        return true;
+    } __except (FaultFilter("suntime WriteCode", GetExceptionInformation())) {
+        Logf("suntime  WriteCode fault at %p (%s)", at, what);
         return false;
     }
-    memcpy(at, bytes, n);
-    VirtualProtect(at, n, prot, &prot);
-    FlushInstructionCache(GetCurrentProcess(), at, n);
-    return true;
 }
 
 static bool NearEnough(const BYTE* from, const BYTE* to)
@@ -1008,12 +1009,12 @@ static bool PatchImmStore(DWORD siteRva, const BYTE* op, size_t opLen,
     }
     if (value == vanilla)
     {
-        Logf("suntime  %-22s leave %.4f  rva 0x%X", label, vanilla, siteRva);
+        Logf("suntime  %s leave %.4f  rva 0x%X", label, vanilla, siteRva);
         return true;
     }
     if (!WriteCode(site + opLen, &value, sizeof(value), label))
         return false;
-    Logf("suntime  %-22s %.4f -> %.4f  rva 0x%X", label, vanilla, value, siteRva);
+    Logf("suntime  %s %.4f -> %.4f  rva 0x%X", label, vanilla, value, siteRva);
     return true;
 }
 
@@ -1034,12 +1035,12 @@ static bool PatchUiDenom(DWORD siteRva, int vanilla, int value, const char* labe
     }
     if (value == vanilla)
     {
-        Logf("suntime  %-22s leave %d  ui denom rva 0x%X", label, vanilla, siteRva);
+        Logf("suntime  %s leave %d  ui denom rva 0x%X", label, vanilla, siteRva);
         return true;
     }
     if (!WriteCode(site + sizeof(kUiDenomOp), &value, sizeof(value), label))
         return false;
-    Logf("suntime  %-22s %d -> %d  ui denom rva 0x%X", label, vanilla, value, siteRva);
+    Logf("suntime  %s %d -> %d  ui denom rva 0x%X", label, vanilla, value, siteRva);
     return true;
 }
 
@@ -1079,7 +1080,7 @@ static bool RepointRipFloat(DWORD siteRva, DWORD constRva, float vanilla,
     int disp = (int)rel;
     if (!WriteCode(site + dispAt, &disp, sizeof(disp), label))
         return false;
-    Logf("suntime  %-22s %.4f -> %.4f  %s 0x%X -> %p",
+    Logf("suntime  %s %.4f -> %.4f  %s 0x%X -> %p",
          label, vanilla, value, RipOpName(op), siteRva, slot);
     return true;
 }
@@ -1186,7 +1187,7 @@ static BYTE* Locate(const Pattern* p, const BYTE* lo, size_t size)
         return nullptr;
     }
     BYTE* site = (BYTE*)where + p->siteOff;
-    Logf("suntime  found %-28s at rva 0x%X", p->name,
+    Logf("suntime  found %s at rva 0x%X", p->name,
          (unsigned)(site - g_exeBase));
     return site;
 }
@@ -1280,7 +1281,6 @@ static void ReadSettings()
     g_diag = H->configInt(ini, "suntime", "debug", 0);
     g_diagIntervalMs = 10000;
 
-
     g_mandates = H->configInt(ini, "suntime", "always_on", 0) ? 0 : 1;
     g_loreFriendly = H->configInt(ini, "suntime", "lore_friendly", g_loreFriendly);
 
@@ -1315,7 +1315,6 @@ static void ReadSettings()
     ClampPos(g_rideMax, 8.0f, "adjusted_vehicle_ride_hours");
     ClampPos(g_travelSoft, 10.0f, "adjusted_travel_soft_hours");
     ClampPos(g_freeActivity, VANILLA_FREE_ACTIVITY, "adjusted_free_activity_hours");
-
 
     const float rideScale = g_rideMax / VANILLA_RIDE_MAX;
     const float softScale = g_travelSoft / VANILLA_TRAVEL_SOFT;
@@ -1369,8 +1368,6 @@ static int PatchLiveCompares()
     const bool vehicleChange = fabs(vehicleRatio - 1.0) > 1e-9;
     const bool freeChange = fabs(freeRatio - 1.0) > 1e-9;
 
-
-
     const bool needLiveSlots = g_mandates != 0;
 
     int applied = 0;
@@ -1406,7 +1403,6 @@ static int PatchLiveCompares()
             Logf("suntime  live bases: xmm8/station/freeEnd=%.3f", (double)base60);
         }
     }
-
 
     if (stationCmp && have60)
     {
@@ -1455,7 +1451,6 @@ static int PatchLiveCompares()
         }
     }
 
-
     if (vehicleCmp)
     {
         BYTE *dispPtr, *instrEnd;
@@ -1487,7 +1482,6 @@ static int PatchLiveCompares()
             }
         }
     }
-
 
     if (have60 && freeEnd && freeGate)
     {
@@ -1547,7 +1541,6 @@ static int PatchLiveCompares()
                         EmitJbe(c + 7, jbeTarget);
                         EmitJmp(c + 13, backTo);
                         FlushInstructionCache(GetCurrentProcess(), b, BLOCK_SIZE);
-
 
                         if (RepointAt("free activity gate", gateDisp, gateEnd,
                                       b + SLOT_CMP_FGATE, gateValue))
@@ -1825,6 +1818,85 @@ static bool LoadMandateFragment(char** outBuf, DWORD* outLen, char* srcNote, siz
     return true;
 }
 
+static HMODULE g_pluginModule;
+
+static const char* const kMandateIconFiles[] = {
+    "soviet_worker.png",
+    "mandate_shift_extended.png",
+    "mandate_shift_standard.png",
+    "mandate_station_patience.png",
+    "mandate_long_commute.png",
+    "mandate_travel_strict.png",
+};
+
+static void EnsureMandateIconsInVfs(const char* vfs)
+{
+    char dstDir[MAX_PATH];
+    _snprintf_s(dstDir, sizeof(dstDir), _TRUNCATE, "%s\\media_soviet\\research", vfs);
+    {
+        char probe[MAX_PATH];
+        _snprintf_s(probe, sizeof(probe), _TRUNCATE, "%s\\.", dstDir);
+        EnsureParentDirsA(probe);
+        CreateDirectoryA(dstDir, nullptr);
+    }
+
+    char srcDirs[3][MAX_PATH];
+    int nSrc = 0;
+    char dllPath[MAX_PATH];
+    if (g_pluginModule &&
+        GetModuleFileNameA(g_pluginModule, dllPath, MAX_PATH)) {
+        char* slash = strrchr(dllPath, '\\');
+        if (slash) {
+            *slash = 0;
+            char cand[MAX_PATH];
+            _snprintf_s(cand, sizeof(cand), _TRUNCATE,
+                        "%s\\..\\vfs\\media_soviet\\research", dllPath);
+            if (GetFullPathNameA(cand, MAX_PATH, srcDirs[nSrc], nullptr))
+                nSrc++;
+        }
+    }
+    if (g_baseDir && g_baseDir[0] && nSrc < 3) {
+        char cand[MAX_PATH];
+        _snprintf_s(cand, sizeof(cand), _TRUNCATE,
+                    "%s\\vfs\\media_soviet\\research", g_baseDir);
+        if (GetFullPathNameA(cand, MAX_PATH, srcDirs[nSrc], nullptr))
+            nSrc++;
+    }
+
+    int copied = 0, present = 0, missing = 0;
+    for (size_t i = 0; i < sizeof(kMandateIconFiles) / sizeof(kMandateIconFiles[0]); i++) {
+        const char* name = kMandateIconFiles[i];
+        char dst[MAX_PATH];
+        _snprintf_s(dst, sizeof(dst), _TRUNCATE, "%s\\%s", dstDir, name);
+
+        bool ok = false;
+        for (int s = 0; s < nSrc && !ok; s++) {
+            char src[MAX_PATH];
+            _snprintf_s(src, sizeof(src), _TRUNCATE, "%s\\%s", srcDirs[s], name);
+            if (GetFileAttributesA(src) == INVALID_FILE_ATTRIBUTES)
+                continue;
+
+            if (_stricmp(src, dst) == 0) {
+                present++;
+                ok = true;
+                break;
+            }
+            if (CopyFileA(src, dst, FALSE)) {
+                copied++;
+                ok = true;
+            }
+        }
+        if (!ok) {
+            if (GetFileAttributesA(dst) != INVALID_FILE_ATTRIBUTES)
+                present++;
+            else
+                missing++;
+        }
+    }
+    Logf("suntime  mandates: icons vfs=%s copied=%d kept=%d missing=%d",
+         dstDir, copied, present, missing);
+}
+
 static void EnsureMandateResearchVfs()
 {
     if (!g_mandates) return;
@@ -1905,6 +1977,8 @@ static void EnsureMandateResearchVfs()
              merged ? "merged" : "copy", outLen, diskIni);
     }
     free(outData);
+
+    EnsureMandateIconsInVfs(vfs);
 }
 
 extern "C" __declspec(dllexport) unsigned TsmPluginApiVersion(void)
@@ -1916,7 +1990,7 @@ extern "C" __declspec(dllexport) int TsmPluginInit(const TsmHost* host, TsmPlugi
 {
     TsmBind(host);
     info->name    = "suntime";
-    info->version = "1.5.8-1.2.0.9";
+    info->version = "1.5.10-1.2.0.9";
 
     ReadSettings();
     if (!g_enabled)
@@ -1928,7 +2002,7 @@ extern "C" __declspec(dllexport) int TsmPluginInit(const TsmHost* host, TsmPlugi
     return 0;
 }
 
-extern "C" __declspec(dllexport) int TsmPluginStart(void)
+static int StartInner(void)
 {
     const float workFrac = g_workHours / DAY_HOURS;
     const float freeFrac = g_freeHours / DAY_HOURS;
@@ -1958,7 +2032,6 @@ extern "C" __declspec(dllexport) int TsmPluginStart(void)
 
     if (g_patchLive)
         done += PatchLiveCompares();
-
 
     g_slot[SLOT_UI_RIDE_DIV] = (float)((double)g_baseVehTicks *
                                        (g_rideMax / (double)VANILLA_RIDE_MAX));
@@ -2109,7 +2182,6 @@ extern "C" __declspec(dllexport) int TsmPluginStart(void)
                       "suntime GetString"))
             Logf("suntime  WARN: GetString hook failed — mandate titles may be blank");
 
-
         if (!InstallResearchRefreshHook((void*)h_ResearchRefresh,
                                         (void**)&o_ResearchRefresh))
             Logf("suntime  WARN: research refresh hook failed — mandates will not live-update");
@@ -2119,4 +2191,21 @@ extern "C" __declspec(dllexport) int TsmPluginStart(void)
     return 0;
 }
 
-BOOL APIENTRY DllMain(HMODULE, DWORD, LPVOID) { return TRUE; }
+extern "C" __declspec(dllexport) int TsmPluginStart(void)
+{
+    int rc = 1;
+    __try {
+        rc = StartInner();
+    } __except (FaultFilter("suntime TsmPluginStart", GetExceptionInformation())) {
+        Logf("suntime  Start fault — refusing to stay loaded");
+        rc = 1;
+    }
+    return rc;
+}
+
+BOOL APIENTRY DllMain(HMODULE self, DWORD reason, LPVOID)
+{
+    if (reason == DLL_PROCESS_ATTACH)
+        g_pluginModule = self;
+    return TRUE;
+}
