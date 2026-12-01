@@ -1,70 +1,81 @@
-Sun's Time Tweaks
+# Sun's Time Tweaks — Work, Wait & Ride
 
-Comrade, the republic's clocks are a mess.
+Changes citizen work, free time, station wait, ride, and travel soft-cap timers in Workers & Resources: Soviet Republic.
 
-People give up at the bus stop after an hour. Long metro rides dump them home like they never boarded. Factories only get eight hours of work while free time eats half the day. For the good of our nation, that will not do.
+Requires TesmioLoader or Republic Mod Loader (one loader, not both). Game 1.2.0.9. Start through the loader, not plain Steam Play.
 
-By default every timer stays at stock values. When you are ready to crush those weak norms, research mandates at headquarters ($TYPE_SOVIET). They stretch the working day from 8 to 12 hours by default (configurable), teach citizens to wait 2 hours at the stop instead of 1 (configurable), and tolerate longer journeys before morale suffers (configurable). Cancel mandates restore the old schedule. Policies are also reversible and there is an option to research a cancellation.
+Vanilla timers stay in force until you research Party HQ mandates ($TYPE_SOVIET), or set always_on = 1. In game those mandates are presented as labour and commute directives. This page is the numbers and install notes.
 
-We introduce the following mandates under HQ research:
+Default hour changes (all editable in suntime.ini):
 
-MandateWhat it does (defaults; change in suntime.ini)
-The Soviet workerStudy node. Unlocks the labour and commute tree (no timer change by itself).
-Extended working dayWork 8 to 12h, free time 16 to 12h by default.
-Return to standard working dayCancels the extended day. Restores 8h work and 16h free time.
-Orderly waiting disciplineStation wait 1 to 2h by default.
-Long distance assignment toleranceRide max 4 to 8h, travel soft cap 5 to 10h by default.
-Strict travel normsCancels the travel mandates. Restores 1h wait, 4h ride, 5h soft cap.
+-  Working day 8h to 12h, free time 16h to 12h
+-  Station wait 1h to 2h
+-  Ride max 4h to 8h, travel soft cap 5h to 10h
 
-Defaults on the field:
+Each policy has a cancel research that restores the stock schedule. You can reissue either side later.
 
-FrontBefore (weak)After (glorious)
-Work block8h12h
-Free block16h12h
-Station wait1h2h
-Ride max4h8h
-Travel soft cap5h10h
+HQ mandates:
+[table]
+[tr][th]Mandate[/th][th]What it does (defaults; change in suntime.ini)[/th][/tr]
+[tr][td]The Soviet worker[/td][td]Study node. Unlocks the labour and commute tree. No timer change by itself.[/td][/tr]
+[tr][td]Extended working day[/td][td]Work 8 to 12h, free time 16 to 12h.[/td][/tr]
+[tr][td]Return to standard working day[/td][td]Cancels the extended day. Back to 8h work and 16h free time.[/td][/tr]
+[tr][td]Orderly waiting discipline[/td][td]Station wait 1 to 2h.[/td][/tr]
+[tr][td]Long distance assignment tolerance[/td][td]Ride max 4 to 8h, travel soft cap 5 to 10h.[/td][/tr]
+[tr][td]Strict travel norms[/td][td]Cancels the travel mandates. Back to 1h wait, 4h ride, 5h soft cap.[/td][/tr]
+[/table]
 
-Hour targets live in suntime.ini as adjusted_*_hours. Research descriptions and the citizen info panel use those same numbers.
+Defaults:
+[table]
+[tr][th]Front[/th][th]Vanilla[/th][th]Under mandate[/th][/tr]
+[tr][td]Work block[/td][td]8h[/td][td]12h[/td][/tr]
+[tr][td]Free block[/td][td]16h[/td][td]12h[/td][/tr]
+[tr][td]Station wait[/td][td]1h[/td][td]2h[/td][/tr]
+[tr][td]Ride max[/td][td]4h[/td][td]8h[/td][/tr]
+[tr][td]Travel soft cap[/td][td]5h[/td][td]10h[/td][/tr]
+[/table]
 
-HQ research mandates are togglable. Set always_on = 1 if you want the adjusted hours with no HQ research. If you want the adjusted hours without lore friendly research titles and descriptions, set lore_friendly = 0 in suntime.ini.
+Hour targets live in suntime.ini as adjusted_*_hours. Research text and the citizen panel use those same numbers.
 
-Mandate UI text: English, Russian, German, Polish, and Simplified Chinese (follows the game language; override with ui_language in suntime.ini).
+Skip HQ and apply the hours immediately with always_on = 1. Plain titles instead of Party flavour: lore_friendly = 0.
 
-Crush the old clock. Rebuild the day.
+Mandate UI languages: English, Russian, German, Polish, Simplified Chinese (follows the game language, or set ui_language in suntime.ini).
 
-Requirements:
+## Requirements
 
 -  Workers & Resources: Soviet Republic 1.2.0.9
--  TesmioLoader or Republic Mod Loader (RML). Use one loader, not both.
--  Start through the loader, not plain Steam Play
+-  TesmioLoader or Republic Mod Loader (RML). One loader only.
+-  Launch through the loader, not plain Steam Play
 
-Install:
 
--  Subscribe to this item and install TesmioLoader or Republic Mod Loader if you do not have one yet.
--  Enable suntime in the launcher. Workshop copies are detected automatically when the loader finds Workshop plugins.
--  Launch the game through the loader (Tesmio: tesmiolauncher.exe; RML: its launcher), not plain Steam Play.
--  Edit suntime.ini from the launcher (or beside the DLL) for hour targets, always_on, and lore_friendly.
+## Install
+
+-  Subscribe here. Install TesmioLoader or Republic Mod Loader if you need one.
+-  Enable suntime in the launcher. Workshop plugins are detected automatically.
+-  Launch through the loader (Tesmio: tesmiolauncher.exe; RML: its launcher).
+-  Edit suntime.ini from the launcher or beside the DLL for hour targets, always_on, and lore_friendly.
 -  If HQ icons are missing, copy this item's vfs folder into the loader vfs (Tesmio: tesmioloader/vfs, RML: rml/vfs).
 
-Conflicts:
-Should work with most mods that edit research material. Our HQ mandates are inserted into Tesmio VFS at launch and do not overwrite the disk research.ini, so trees like Iron Curtain stay intact. After another research mod rebuilds or copies its tree, just relaunch.
 
-Conflicts with any other mod that modifies citizen timings (wait, ride, free time, workday), including Workshop Wait Time and older workday12 / waittimes plugins. Do not run those alongside suntime.
+## Conflicts
+Works with most research-tree mods. Mandates merge into Tesmio VFS at launch and do not overwrite disk research.ini, so trees like Iron Curtain stay intact. If another research mod rebuilds its tree, relaunch.
 
-Notes:
+Hard conflict with other citizen-timing mods (wait, ride, free time, workday), including Workshop Wait Time and older workday12 / waittimes. Do not run those with suntime.
 
--  Safe to add or remove mid playthrough.
--  Does not change the save format by itself (mandate progress is ordinary research).
+## Notes
+
+-  Safe to add or remove mid-playthrough.
+-  Does not change the save format by itself. Mandate progress is ordinary research.
 -  Does not touch day/night speed or walking distance.
 -  Foreign station / customs waits are not covered yet.
--  A game patch will break the addresses until this is updated for that build.
+-  A game patch will break addresses until this is updated for that build.
 
-Credits / license:
+
+## Credits / license
 Needs a Tesmio API 4 host: TesmioLoader by MaxLegend (GPL-3.0) or Republic Mod Loader with Tesmio compatibility.
 
 Pattern-scan patching that survives game updates adapted from Wait Time by jerry_awesome (GPL-3.0).
 
 Source: GitHub (GPL-3.0).
 
-AI assisted disclosure: AI tools helped with development and debugging.
+AI tools helped with development and debugging.
