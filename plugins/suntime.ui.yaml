@@ -1,0 +1,98 @@
+# GRML declarative settings UI (launcher + in-game F9).
+# Prefer select for small enums — GRML launcher sliders mis-read min/max (treat as 0..100).
+# INI values must match option strings exactly for the dropdown to show the current choice.
+tabTitle: Sun's Time Tweaks
+iniFile: suntime.ini
+mainMenuAvailable: true
+controls:
+  - type: header
+    label: General
+
+  - type: bool
+    section: suntime
+    key: enabled
+    label: Enable mod
+    default: true
+    tooltip: Master switch. Off leaves the base game alone (no patches, no mandate merge).
+
+  - type: select
+    section: suntime
+    key: debug
+    label: Diagnostics
+    options: ["0", "1", "2"]
+    default: "0"
+    tooltip: "0 = off (SANITY FAIL still logs). 1 = apply/heartbeat + tick tables. 2 = also research progress / GetString samples. Writes tesmioloader.log + suntime_diag.log."
+
+  - type: bool
+    section: suntime
+    key: always_on
+    label: Always on (skip Party HQ)
+    default: false
+    tooltip: When on, all adjusted_* hours apply immediately with no HQ research. When off (default), each change waits for its Party HQ mandate.
+
+  - type: bool
+    section: suntime
+    key: lore_friendly
+    label: Lore-friendly mandate text
+    default: true
+    tooltip: On = Party-flavoured research titles/descriptions. Off = plain technical titles. Both still embed the adjusted hour numbers.
+
+  - type: select
+    section: suntime
+    key: ui_language
+    label: Mandate UI language
+    options: [auto, en, ru, de, pl, zh]
+    default: auto
+    tooltip: "Language for mandate titles/descriptions. auto = game LANGUAGE2, then Windows UI language."
+
+  - type: header
+    label: Day schedule
+  - type: select
+    section: suntime
+    key: adjusted_work_hours
+    label: Workday length
+    options: ["6", "8", "9", "10", "12", "14", "16"]
+    default: "12"
+    tooltip: "Hours in the working block while Extended working day is active (or always_on). Vanilla 8. Keep work + free = 24."
+
+  - type: select
+    section: suntime
+    key: adjusted_free_hours
+    label: Free-time length
+    options: ["8", "10", "12", "14", "15", "16", "18"]
+    default: "12"
+    tooltip: "Hours in the free block with that directive. Vanilla 16. Keep work + free = 24 (default pair is 12+12)."
+
+  - type: header
+    label: Travel patience
+  - type: select
+    section: suntime
+    key: adjusted_station_wait_hours
+    label: Station wait
+    options: ["1", "1.5", "2", "3", "4", "6"]
+    default: "2"
+    tooltip: "Game-hours citizens wait at a stop before giving up (Orderly waiting / always_on). Vanilla 1. ~60 ticks per hour at 1x."
+
+  - type: select
+    section: suntime
+    key: adjusted_vehicle_ride_hours
+    label: Max vehicle ride
+    options: ["4", "6", "8", "10", "12", "16"]
+    default: "8"
+    tooltip: "Longest single vehicle ride before bail (Long-distance / always_on). Vanilla 4. Rare ride alts scale from this."
+
+  - type: select
+    section: suntime
+    key: adjusted_travel_soft_hours
+    label: Travel soft-cap
+    options: ["5", "8", "10", "12", "15", "20"]
+    default: "10"
+    tooltip: "Soft cap on waiting + riding before a happiness hit. Vanilla 5. Type-4 soft-cap scales from this."
+
+  - type: select
+    section: suntime
+    key: adjusted_free_activity_hours
+    label: Free-activity timer
+    options: ["12", "14", "16", "18", "20", "24"]
+    default: "16"
+    tooltip: "Citizen free-activity timer length (not the work/free day split). Vanilla 16 — leave alone unless you know you need it."

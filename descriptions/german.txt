@@ -1,28 +1,28 @@
 [h1]Sun's Time Tweaks — Work, Wait & Ride[/h1]
 
-Ändert die Timer für Arbeit, Freizeit, Haltestellenwarten, Fahrt und weiches Reise-Limit in Workers & Resources: Soviet Republic.
+Ändert die Timer für Arbeit, Freizeit, Stationswarten, Fahrten und das weiche Reiselimit so, dass sie standardmäßig ins Forschungssystem eingebunden sind (konfigurierbar).
 
-[b]Benötigt[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url] [b]oder[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838038411]Republic Mod Loader[/url] (einen Loader, nicht beide). Spiel [b]1.2.0.9[/b]. Start über den Loader, nicht normales Steam Play.
+[b]Benötigt[/b] einen Tesmio-API-4-Host — [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838038411]Republic Mod Loader[/url] (RML) [b]oder[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477]Glorious Republic Mod Loader[/url] (GRML). [b]Natürlich nur ein Loader[/b]. Spiel [b]1.2.0.9[/b]. Starte über den Loader, nicht über Steam — wie bei anderen ähnlichen Script-Mods.
 
-Vanilla-Timer bleiben aktiv, bis Sie HQ-Mandate ([b]$TYPE_SOVIET[/b]) erforschen oder [b]always_on = 1[/b] setzen. Im Spiel sind diese Mandate als Arbeits- und Pendlerdirektiven dargestellt. Unten stehen Zahlen und Installation.
+Die Vanilla-Zeiten bleiben, bis du Sowjet-HQ-Mandate erforschst oder [b]always_on = 1 in der Config[/b] setzt. Im Spiel sind die Mandate als eher lore-freundliche Arbeits- und Pendel-Direktiven formuliert (Verbesserungen nach Feedback möglich).
 
-Standard-Stundenänderungen (alles in [b]suntime.ini[/b] editierbar):
+Standard-Stundenänderungen (alles editierbar in [b]suntime.ini[/b] oder über den GRML-Launcher / Ingame-[b]F9[/b]-Einstellungen):
 [list]
 [*] Arbeitstag 8h → 12h, Freizeit 16h → 12h
-[*] Haltestellenwarten 1h → 2h
-[*] Max. Fahrt 4h → 8h, weiches Reise-Limit 5h → 10h
+[*] Stationswarten 1h → 2h
+[*] Max. Fahrt 4h → 8h, weiches Reiselimit 5h → 10h
 [/list]
-Jede Politik hat eine Abbruch-Forschung, die den Stock-Zeitplan wiederherstellt. Beide Seiten können später erneut erforscht werden.
+Jede Richtlinie hat eine Abbruch-Mandate, die den Standardplan wiederherstellt. Beides lässt sich später erneut erforschen.
 
 HQ-Mandate:
 [table]
-[tr][th]Mandat[/th][th]Wirkung (Defaults; ändern in suntime.ini)[/th][/tr]
+[tr][th]Mandat[/th][th]Wirkung (Defaults; in suntime.ini änderbar)[/th][/tr]
 [tr][td]Der sowjetische Arbeiter[/td][td]Studienknoten. Schaltet den Arbeits-/Pendlerbaum frei. Ändert allein keine Timer.[/td][/tr]
 [tr][td]Verlängerter Arbeitstag[/td][td]Arbeit 8 → 12h, Freizeit 16 → 12h.[/td][/tr]
-[tr][td]Rückkehr zum Standardarbeitstag[/td][td]Hebt den verlängerten Tag auf. Zurück zu 8h Arbeit und 16h Freizeit.[/td][/tr]
-[tr][td]Ordentliche Warte-Disziplin[/td][td]Haltestellenwarten 1 → 2h.[/td][/tr]
-[tr][td]Toleranz für Fernzuweisungen[/td][td]Max. Fahrt 4 → 8h, weiches Limit 5 → 10h.[/td][/tr]
-[tr][td]Strenge Reisenormen[/td][td]Hebt die Reise-Mandate auf. Zurück zu 1h Warten, 4h Fahrt, 5h weiches Limit.[/td][/tr]
+[tr][td]Rückkehr zum Standard-Arbeitstag[/td][td]Hebt den verlängerten Tag auf. Wieder 8h Arbeit und 16h Freizeit.[/td][/tr]
+[tr][td]Ordentliche Warte-Disziplin[/td][td]Stationswarten 1 → 2h.[/td][/tr]
+[tr][td]Toleranz für Fernzuweisungen[/td][td]Max. Fahrt 4 → 8h, weiches Reiselimit 5 → 10h.[/td][/tr]
+[tr][td]Strenge Reisenormen[/td][td]Hebt die Reise-Mandate auf. Wieder 1h Warten, 4h Fahrt, 5h weiches Limit.[/td][/tr]
 [/table]
 
 Defaults:
@@ -30,52 +30,51 @@ Defaults:
 [tr][th]Bereich[/th][th]Vanilla[/th][th]Unter Mandat[/th][/tr]
 [tr][td]Arbeitsblock[/td][td]8h[/td][td]12h[/td][/tr]
 [tr][td]Freizeitblock[/td][td]16h[/td][td]12h[/td][/tr]
-[tr][td]Haltestellenwarten[/td][td]1h[/td][td]2h[/td][/tr]
+[tr][td]Stationswarten[/td][td]1h[/td][td]2h[/td][/tr]
 [tr][td]Max. Fahrt[/td][td]4h[/td][td]8h[/td][/tr]
-[tr][td]Weiches Reise-Limit[/td][td]5h[/td][td]10h[/td][/tr]
+[tr][td]Weiches Reiselimit[/td][td]5h[/td][td]10h[/td][/tr]
 [/table]
 
-Stunden-Ziele liegen in [b]suntime.ini[/b] als [b]adjusted_*_hours[/b]. Forschungstexte und Bürgerpanel nutzen dieselben Zahlen.
+Die Stundenziele stehen in [b]suntime.ini[/b] und kannst du beliebig anpassen. Forschungstexte und Bürgerpanel übernehmen dieselben Zahlen aus der Config.
 
-HQ überspringen und Stunden sofort anwenden: [b]always_on = 1[/b]. Sachliche Titel statt Partei-Flavour: [b]lore_friendly = 0[/b].
+HQ überspringen und Stunden sofort anwenden: [b]always_on = 1[/b]. Schlichte Titel statt sowjetischem Parteiflair: [b]lore_friendly = 0[/b].
 
 UI-Sprachen der Mandate: Englisch, Russisch, Deutsch, Polnisch, Vereinfachtes Chinesisch (folgt der Spielsprache oder [b]ui_language[/b] in [b]suntime.ini[/b]).
 
 [h2]Voraussetzungen[/h2]
 [list]
 [*] Workers & Resources: Soviet Republic [b]1.2.0.9[/b]
-[*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url] [b]oder[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838038411]Republic Mod Loader[/url] (RML). Nur ein Loader.
-[*] Start über den Loader, nicht normales Steam Play
+[*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838038411]Republic Mod Loader[/url] (RML) [b]oder[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477]Glorious Republic Mod Loader[/url] (GRML).
+[*] Unbedingt über den Loader starten, nicht direkt über Steam.
 [/list]
 
 [h2]Installation[/h2]
 [olist]
-[*] Hier abonnieren. TesmioLoader oder Republic Mod Loader bei Bedarf installieren.
-[*] [b]suntime[/b] im Launcher aktivieren. Workshop-Plugins werden automatisch erkannt.
-[*] Über den Loader starten (Tesmio: [b]tesmiolauncher.exe[/b]; RML: dessen Launcher).
-[*] [b]suntime.ini[/b] im Launcher oder neben der DLL bearbeiten: Stunden, [b]always_on[/b], [b]lore_friendly[/b].
-[*] Fehlen HQ-Icons: [b]vfs[/b]-Ordner dieses Items in den Loader-vfs kopieren (Tesmio: [b]tesmioloader/vfs[/b], RML: [b]rml/vfs[/b]).
+[*] Hier abonnieren. TesmioLoader, RML oder GRML installieren, falls noch nicht vorhanden.
+[*] Diesen Mod im jeweiligen Launcher aktivieren. Workshop-Plugins sollten von allen Loadern automatisch gefunden werden. Config nach Belieben anpassen (Standard an/aus, Stunden usw.).
+[*] Über den gewählten Loader starten.
+[*] Am Sowjet-HQ forschen, um Mandate freizuschalten (Standard, sofern Config nicht geändert).
 [/olist]
 
-[h2]Konflikte[/h2]
-Funktioniert mit den meisten Forschungsbaum-Mods. Mandate werden beim Start in Tesmio VFS gemerged und überschreiben nicht die Disk-[b]research.ini[/b], daher bleiben Bäume wie Iron Curtain erhalten. Baut ein anderer Forschungsmod den Baum neu auf — neu starten.
+[h2]Kompatibilität[/h2]
+Funktioniert mit den meisten Forschungsbaum-Mods. Mandate werden beim Start in ein Overlay-VFS gemerged und überschreiben die Disk-[b]research.ini[/b] nicht (je nach Loader etwas anders), daher bleiben Bäume wie Iron Curtain intakt. Baut ein anderer Research-Mod den Baum im Spiel neu, hilft meist ein Neustart für Forschungsfenster und diesen Mod.
 
-Harter Konflikt mit anderen Bürger-Timer-Mods (Warten, Fahrt, Freizeit, Arbeitstag), einschließlich Workshop Wait Time und älteren [b]workday12[/b] / [b]waittimes[/b]. Nicht zusammen mit suntime betreiben.
+Klarer Hard-Konflikt mit anderen Bürger-Timer-Mods (Warten, Fahrt, Freizeit, Arbeitstag), inkl. Workshop Wait Time und älteren [b]workday12[/b] / [b]waittimes[/b]. Nicht zusammen mit diesem Mod laufen lassen — das macht nur Ärger.
 
 [h2]Hinweise[/h2]
 [list]
-[*] Sicher mitten im Spielstand hinzufügen oder entfernen.
-[*] Ändert allein nicht das Save-Format. Mandatsfortschritt ist normale Forschung.
-[*] Ändert weder Tag/Nacht-Geschwindigkeit noch Gehradius.
-[*] Warten an ausländischen Stationen / Zoll noch nicht abgedeckt.
-[*] Ein Spielpatch bricht Adressen, bis dieser Mod für den Build aktualisiert ist.
+[*] Mid-Playthrough hinzufügen/entfernen ist safe.
+[*] Ändert das Save-Format nicht von allein. Mandatsfortschritt ist normale Forschung.
+[*] Rührt Tag/Nacht-Tempo, Laufdistanz usw. nicht an (aktualisiert aber bestimmte UI-Elemente für die neuen Zeiten).
+[*] Auslandsstationen / Zollwarten bleiben unberührt.
+[*] Ich plane den Mod aktuell zu halten, weil ich ihn selbst spiele — aber ein Game-Patch bricht Adressen, bis Loader und dieser Mod nachziehen. Warte auf beides.
 [/list]
 
 [h2]Credits / Lizenz[/h2]
-Braucht einen Tesmio-API-4-Host: TesmioLoader von MaxLegend (GPL-3.0) oder Republic Mod Loader mit Tesmio-Kompatibilität.
+Braucht einen Tesmio-API-4-Host: TesmioLoader von MaxLegend (GPL-3.0), Republic Mod Loader mit Tesmio-Kompatibilität oder Glorious Republic Mod Loader mit Tesmio-Kompatibilität.
 
-Pattern-Scan-Patching, das Spielupdates übersteht, adaptiert von [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835507564]Wait Time[/url] von jerry_awesome (GPL-3.0).
+Pattern-Scan-Patching, das Game-Updates übersteht, adaptiert von [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835507564]Wait Time[/url] von jerry_awesome (GPL-3.0). (Wird im nächsten Update weiter verbessert und ergänzt.)
 
-Quelle: [url=https://github.com/leesun2000/workshop-suns-time-tweaks]GitHub[/url] (GPL-3.0).
+Source-Code-GH-Repo: [url=https://github.com/leesun2000/workshop-suns-time-tweaks]GitHub[/url] (GPL-3.0). FYI: Script-Mods nur von Leuten laden, die den Quellcode teilen — hier liegt er und baut exakt die gepostete Version.
 
-KI-Tools halfen bei Entwicklung und Debugging.
+KI-Tools haben bei Entwicklung und Debugging geholfen.

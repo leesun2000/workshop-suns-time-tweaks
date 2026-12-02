@@ -1792,6 +1792,54 @@ static bool ResolveDiskResearchIni(char* out, size_t outN)
     return GetFileAttributesA(out) != INVALID_FILE_ATTRIBUTES;
 }
 
+static HMODULE g_pluginModule;
+
+static bool PathsEqualFullA(const char* a, const char* b)
+{
+    char fa[MAX_PATH], fb[MAX_PATH];
+    if (!a || !b || !a[0] || !b[0]) return false;
+    if (!GetFullPathNameA(a, MAX_PATH, fa, nullptr)) return false;
+    if (!GetFullPathNameA(b, MAX_PATH, fb, nullptr)) return false;
+    return _stricmp(fa, fb) == 0;
+}
+
+static bool OverlayRootWouldTouchDiskResearch(const char* vfs, const char* diskIni)
+{
+    if (!vfs || !vfs[0] || !diskIni || !diskIni[0]) return true;
+    char outIni[MAX_PATH];
+    _snprintf_s(outIni, sizeof(outIni), _TRUNCATE,
+                "%s\\media_soviet\\research\\research.ini", vfs);
+    return PathsEqualFullA(outIni, diskIni);
+}
+
+static bool OverlayRootIsGameInstall(const char* vfs)
+{
+    if (!vfs || !vfs[0]) return false;
+    char exe[MAX_PATH];
+    _snprintf_s(exe, sizeof(exe), _TRUNCATE, "%s\\SOVIET64.exe", vfs);
+    return GetFileAttributesA(exe) != INVALID_FILE_ATTRIBUTES;
+}
+
+static bool ResolvePrivateOverlayVfs(char* out, size_t outN)
+{
+    char dllPath[MAX_PATH];
+    if (g_pluginModule && GetModuleFileNameA(g_pluginModule, dllPath, MAX_PATH)) {
+        char* slash = strrchr(dllPath, '\\');
+        if (slash) {
+            *slash = 0;
+            _snprintf_s(out, outN, _TRUNCATE, "%s\\suntime_vfs", dllPath);
+            return true;
+        }
+    }
+    char la[MAX_PATH];
+    DWORD n = GetEnvironmentVariableA("LOCALAPPDATA", la, MAX_PATH);
+    if (n && n < MAX_PATH) {
+        _snprintf_s(out, outN, _TRUNCATE, "%s\\leesun.suntime\\vfs", la);
+        return true;
+    }
+    return false;
+}
+
 static bool LoadMandateFragment(char** outBuf, DWORD* outLen, char* srcNote, size_t noteN)
 {
     *outBuf = nullptr;
@@ -1818,7 +1866,10 @@ static bool LoadMandateFragment(char** outBuf, DWORD* outLen, char* srcNote, siz
     return true;
 }
 
-static HMODULE g_pluginModule;
+static HANDLE  g_lifecycleMutex = NULL;
+static bool    g_researchRedirectReady = false;
+static char    g_mergedResearchIni[MAX_PATH];
+static wchar_t g_mergedResearchIniW[MAX_PATH];
 
 static const char* const kMandateIconFiles[] = {
     "soviet_worker.png",
@@ -1828,6 +1879,266 @@ static const char* const kMandateIconFiles[] = {
     "mandate_long_commute.png",
     "mandate_travel_strict.png",
 };
+
+static char    g_researchVfsDir[MAX_PATH];
+static char    g_redirectScratchA[MAX_PATH];
+static wchar_t g_redirectScratchW[MAX_PATH];
+
+static bool PathTailEqualsIgnoreSlashA(const char* path, const char* suf)
+{
+    if (!path || !suf || !suf[0]) return false;
+    size_t n = strlen(path), sn = strlen(suf);
+    if (n < sn) return false;
+    const char* a = path + (n - sn);
+    for (size_t i = 0; i < sn; i++) {
+        char ca = a[i], cb = suf[i];
+        if (ca == '/') ca = '\\';
+        if (cb == '/') cb = '\\';
+        if (ca >= 'A' && ca <= 'Z') ca = (char)(ca - 'A' + 'a');
+        if (cb >= 'A' && cb <= 'Z') cb = (char)(cb - 'A' + 'a');
+        if (ca != cb) return false;
+    }
+    return true;
+}
+
+static bool PathTailEqualsIgnoreSlashW(const wchar_t* path, const wchar_t* suf)
+{
+    if (!path || !suf || !suf[0]) return false;
+    size_t n = wcslen(path), sn = wcslen(suf);
+    if (n < sn) return false;
+    const wchar_t* a = path + (n - sn);
+    for (size_t i = 0; i < sn; i++) {
+        wchar_t ca = a[i], cb = suf[i];
+        if (ca == L'/') ca = L'\\';
+        if (cb == L'/') cb = L'\\';
+        if (ca >= L'A' && ca <= L'Z') ca = (wchar_t)(ca - L'A' + L'a');
+        if (cb >= L'A' && cb <= L'Z') cb = (wchar_t)(cb - L'A' + L'a');
+        if (ca != cb) return false;
+    }
+    return true;
+}
+
+static bool IsResearchIniPathA(const char* path)
+{
+
+    return PathTailEqualsIgnoreSlashA(path, "research\\research.ini");
+}
+
+static bool IsResearchIniPathW(const wchar_t* path)
+{
+    return PathTailEqualsIgnoreSlashW(path, L"research\\research.ini");
+}
+
+static const char* MatchMandateIconNameA(const char* path)
+{
+    if (!path || !path[0]) return nullptr;
+    for (size_t i = 0; i < sizeof(kMandateIconFiles) / sizeof(kMandateIconFiles[0]); i++) {
+        const char* name = kMandateIconFiles[i];
+        char underResearch[96];
+        _snprintf_s(underResearch, sizeof(underResearch), _TRUNCATE, "research\\%s", name);
+
+        if (PathTailEqualsIgnoreSlashA(path, underResearch) || _stricmp(path, name) == 0)
+            return name;
+    }
+    return nullptr;
+}
+
+static const char* MatchMandateIconNameW(const wchar_t* path)
+{
+    if (!path || !path[0]) return nullptr;
+    char utf8[MAX_PATH];
+    if (!WideCharToMultiByte(CP_UTF8, 0, path, -1, utf8, sizeof(utf8), nullptr, nullptr))
+        return nullptr;
+    return MatchMandateIconNameA(utf8);
+}
+
+static const char* ResolveResearchOverrideA(const char* path)
+{
+    if (!g_researchRedirectReady || !path || !g_researchVfsDir[0]) return nullptr;
+    if (IsResearchIniPathA(path) && g_mergedResearchIni[0])
+        return g_mergedResearchIni;
+    const char* icon = MatchMandateIconNameA(path);
+    if (!icon) return nullptr;
+    _snprintf_s(g_redirectScratchA, sizeof(g_redirectScratchA), _TRUNCATE,
+                "%s\\%s", g_researchVfsDir, icon);
+    DWORD a = GetFileAttributesA(g_redirectScratchA);
+    if (a == INVALID_FILE_ATTRIBUTES || (a & FILE_ATTRIBUTE_DIRECTORY))
+        return nullptr;
+    return g_redirectScratchA;
+}
+
+static const wchar_t* ResolveResearchOverrideW(const wchar_t* path)
+{
+    if (!g_researchRedirectReady || !path || !g_researchVfsDir[0]) return nullptr;
+    if (IsResearchIniPathW(path) && g_mergedResearchIniW[0])
+        return g_mergedResearchIniW;
+    const char* icon = MatchMandateIconNameW(path);
+    if (!icon) return nullptr;
+    _snprintf_s(g_redirectScratchA, sizeof(g_redirectScratchA), _TRUNCATE,
+                "%s\\%s", g_researchVfsDir, icon);
+    DWORD a = GetFileAttributesA(g_redirectScratchA);
+    if (a == INVALID_FILE_ATTRIBUTES || (a & FILE_ATTRIBUTE_DIRECTORY))
+        return nullptr;
+    MultiByteToWideChar(CP_ACP, 0, g_redirectScratchA, -1,
+                        g_redirectScratchW, MAX_PATH);
+    return g_redirectScratchW;
+}
+
+static bool FopenModeIsReadA(const char* mode)
+{
+    return mode && mode[0] == 'r';
+}
+
+static bool FopenModeIsReadW(const wchar_t* mode)
+{
+    return mode && mode[0] == L'r';
+}
+
+typedef HANDLE (WINAPI* t_CreateFileA)(LPCSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
+typedef HANDLE (WINAPI* t_CreateFileW)(LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
+typedef HANDLE (WINAPI* t_CreateFile2)(LPCWSTR, DWORD, DWORD, DWORD, LPCVOID);
+typedef FILE*   (__cdecl* t_fopen)(const char*, const char*);
+typedef errno_t (__cdecl* t_fopen_s)(FILE**, const char*, const char*);
+typedef FILE*   (__cdecl* t_wfopen)(const wchar_t*, const wchar_t*);
+typedef errno_t (__cdecl* t_wfopen_s)(FILE**, const wchar_t*, const wchar_t*);
+
+static t_CreateFileA o_CreateFileA;
+static t_CreateFileW o_CreateFileW;
+static t_CreateFile2 o_CreateFile2;
+static t_fopen       o_fopen;
+static t_fopen_s     o_fopen_s;
+static t_wfopen      o_wfopen;
+static t_wfopen_s    o_wfopen_s;
+
+static HANDLE WINAPI h_CreateFileA(LPCSTR path, DWORD access, DWORD share,
+                                   LPSECURITY_ATTRIBUTES sa, DWORD disp,
+                                   DWORD flags, HANDLE tmpl)
+{
+    if (!(access & GENERIC_WRITE)) {
+        const char* over = ResolveResearchOverrideA(path);
+        if (over) {
+            Logf("suntime  redirect CreateFileA (%s) -> %s", path, over);
+            return o_CreateFileA(over, access, share, sa, disp, flags, tmpl);
+        }
+    }
+    return o_CreateFileA(path, access, share, sa, disp, flags, tmpl);
+}
+
+static HANDLE WINAPI h_CreateFileW(LPCWSTR path, DWORD access, DWORD share,
+                                   LPSECURITY_ATTRIBUTES sa, DWORD disp,
+                                   DWORD flags, HANDLE tmpl)
+{
+    if (!(access & GENERIC_WRITE)) {
+        const wchar_t* over = ResolveResearchOverrideW(path);
+        if (over) {
+            Logf("suntime  redirect CreateFileW -> VFS research asset");
+            return o_CreateFileW(over, access, share, sa, disp, flags, tmpl);
+        }
+    }
+    return o_CreateFileW(path, access, share, sa, disp, flags, tmpl);
+}
+
+static HANDLE WINAPI h_CreateFile2(LPCWSTR path, DWORD access, DWORD share,
+                                   DWORD disp, LPCVOID ext)
+{
+    if (!(access & GENERIC_WRITE) && o_CreateFile2) {
+        const wchar_t* over = ResolveResearchOverrideW(path);
+        if (over) {
+            Logf("suntime  redirect CreateFile2 -> VFS research asset");
+            return o_CreateFile2(over, access, share, disp, ext);
+        }
+    }
+    return o_CreateFile2(path, access, share, disp, ext);
+}
+
+static FILE* __cdecl h_fopen(const char* path, const char* mode)
+{
+    if (FopenModeIsReadA(mode) && o_fopen) {
+        const char* over = ResolveResearchOverrideA(path);
+        if (over) {
+            Logf("suntime  redirect fopen (%s) -> %s", path, over);
+            return o_fopen(over, mode);
+        }
+    }
+    return o_fopen(path, mode);
+}
+
+static errno_t __cdecl h_fopen_s(FILE** f, const char* path, const char* mode)
+{
+    if (FopenModeIsReadA(mode) && o_fopen_s) {
+        const char* over = ResolveResearchOverrideA(path);
+        if (over) {
+            Logf("suntime  redirect fopen_s (%s) -> %s", path, over);
+            return o_fopen_s(f, over, mode);
+        }
+    }
+    return o_fopen_s(f, path, mode);
+}
+
+static FILE* __cdecl h_wfopen(const wchar_t* path, const wchar_t* mode)
+{
+    if (FopenModeIsReadW(mode) && o_wfopen) {
+        const wchar_t* over = ResolveResearchOverrideW(path);
+        if (over) {
+            Logf("suntime  redirect _wfopen -> VFS research asset");
+            return o_wfopen(over, mode);
+        }
+    }
+    return o_wfopen(path, mode);
+}
+
+static errno_t __cdecl h_wfopen_s(FILE** f, const wchar_t* path, const wchar_t* mode)
+{
+    if (FopenModeIsReadW(mode) && o_wfopen_s) {
+        const wchar_t* over = ResolveResearchOverrideW(path);
+        if (over) {
+            Logf("suntime  redirect _wfopen_s -> VFS research asset");
+            return o_wfopen_s(f, over, mode);
+        }
+    }
+    return o_wfopen_s(f, path, mode);
+}
+
+static void PatchStdioOnce(HMODULE mod, const char* fn, void* detour,
+                           void** original, const char* label)
+{
+
+    void* discard = nullptr;
+    void** slot = (*original) ? &discard : original;
+    PatchIat(mod, DLL_STDIO, fn, detour, slot, label);
+}
+
+static void InstallResearchIniRedirect(void)
+{
+    if (!g_mergedResearchIni[0]) return;
+
+    if (g_engine) {
+        if (!PatchIat(g_engine, "KERNEL32.dll", "CreateFileA",
+                      (void*)h_CreateFileA, (void**)&o_CreateFileA,
+                      "suntime CreateFileA"))
+            Logf("suntime  WARN: CreateFileA redirect not installed (engine IAT)");
+        PatchIat(g_engine, "KERNEL32.dll", "CreateFile2",
+                 (void*)h_CreateFile2, (void**)&o_CreateFile2,
+                 "suntime CreateFile2");
+        PatchStdioOnce(g_engine, "fopen", (void*)h_fopen, (void**)&o_fopen,
+                       "suntime engine fopen");
+        PatchStdioOnce(g_engine, "fopen_s", (void*)h_fopen_s, (void**)&o_fopen_s,
+                       "suntime engine fopen_s");
+        PatchStdioOnce(g_engine, "_wfopen", (void*)h_wfopen, (void**)&o_wfopen,
+                       "suntime engine _wfopen");
+    }
+    if (!PatchIat(g_exe, "KERNEL32.dll", "CreateFileW",
+                  (void*)h_CreateFileW, (void**)&o_CreateFileW,
+                  "suntime CreateFileW"))
+        Logf("suntime  WARN: CreateFileW redirect not installed (exe IAT)");
+    PatchStdioOnce(g_exe, "fopen", (void*)h_fopen, (void**)&o_fopen, "suntime fopen");
+    PatchStdioOnce(g_exe, "fopen_s", (void*)h_fopen_s, (void**)&o_fopen_s, "suntime fopen_s");
+    PatchStdioOnce(g_exe, "_wfopen", (void*)h_wfopen, (void**)&o_wfopen, "suntime _wfopen");
+    PatchStdioOnce(g_exe, "_wfopen_s", (void*)h_wfopen_s, (void**)&o_wfopen_s,
+                   "suntime _wfopen_s");
+    Logf("suntime  research.ini+icons CreateFile/fopen redirect armed -> %s",
+         g_researchVfsDir[0] ? g_researchVfsDir : g_mergedResearchIni);
+}
 
 static void EnsureMandateIconsInVfs(const char* vfs)
 {
@@ -1901,18 +2212,29 @@ static void EnsureMandateResearchVfs()
 {
     if (!g_mandates) return;
 
-    const char* vfs = g_vfsRoot;
-    char vfsBuf[MAX_PATH];
-    if (!vfs || !vfs[0]) {
-        _snprintf_s(vfsBuf, sizeof(vfsBuf), _TRUNCATE, "%s\\vfs", g_baseDir);
-        vfs = vfsBuf;
-    }
-
     char diskIni[MAX_PATH];
     if (!ResolveDiskResearchIni(diskIni, sizeof(diskIni))) {
         Logf("suntime  mandates: disk research.ini not found beside SOVIET64.exe — "
              "HQ tree unavailable");
         return;
+    }
+
+    const char* vfs = g_vfsRoot;
+    char vfsBuf[MAX_PATH];
+    char privateVfs[MAX_PATH];
+    if (!vfs || !vfs[0]) {
+        _snprintf_s(vfsBuf, sizeof(vfsBuf), _TRUNCATE, "%s\\vfs", g_baseDir);
+        vfs = vfsBuf;
+    }
+    if (OverlayRootWouldTouchDiskResearch(vfs, diskIni) || OverlayRootIsGameInstall(vfs)) {
+        if (!ResolvePrivateOverlayVfs(privateVfs, sizeof(privateVfs))) {
+            Logf("suntime  mandates: host vfsRoot would write disk research.ini "
+                 "(GRML-style) and no private overlay path is available — refusing");
+            return;
+        }
+        Logf("suntime  mandates: host vfsRoot unsafe for merges (%s) — "
+             "using private overlay %s", vfs, privateVfs);
+        vfs = privateVfs;
     }
 
     char* base = nullptr;
@@ -1921,11 +2243,6 @@ static void EnsureMandateResearchVfs()
         Logf("suntime  mandates: failed to read %s", diskIni);
         return;
     }
-
-    char outIni[MAX_PATH];
-    _snprintf_s(outIni, sizeof(outIni), _TRUNCATE,
-                "%s\\media_soviet\\research\\research.ini", vfs);
-    EnsureParentDirsA(outIni);
 
     char* outData = base;
     DWORD outLen = baseLen;
@@ -1970,11 +2287,33 @@ static void EnsureMandateResearchVfs()
         Logf("suntime  mandates: disk research.ini already has HQ nodes — VFS copy only");
     }
 
+    char outIni[MAX_PATH];
+    _snprintf_s(outIni, sizeof(outIni), _TRUNCATE,
+                "%s\\media_soviet\\research\\research.ini", vfs);
+    EnsureParentDirsA(outIni);
+
+    g_mergedResearchIni[0] = 0;
+    g_mergedResearchIniW[0] = 0;
+    g_researchVfsDir[0] = 0;
+    g_researchRedirectReady = false;
+
     if (!WriteWholeFileA(outIni, outData, outLen)) {
-        Logf("suntime  mandates: failed to write VFS %s (err %lu)", outIni, GetLastError());
+        Logf("suntime  mandates: failed to write VFS %s (err %lu)",
+             outIni, GetLastError());
     } else {
-        Logf("suntime  mandates: VFS research.ini ready (%s, %lu bytes) from %s",
-             merged ? "merged" : "copy", outLen, diskIni);
+        char full[MAX_PATH];
+        if (!GetFullPathNameA(outIni, MAX_PATH, full, nullptr))
+            strncpy_s(full, outIni, _TRUNCATE);
+        strncpy_s(g_mergedResearchIni, full, _TRUNCATE);
+        MultiByteToWideChar(CP_ACP, 0, g_mergedResearchIni, -1,
+                            g_mergedResearchIniW, MAX_PATH);
+
+        strncpy_s(g_researchVfsDir, full, _TRUNCATE);
+        char* slash = strrchr(g_researchVfsDir, '\\');
+        if (slash) *slash = 0;
+        g_researchRedirectReady = true;
+        Logf("suntime  mandates: VFS research.ini ready (%s, %lu bytes) at %s from %s",
+             merged ? "merged" : "copy", outLen, g_mergedResearchIni, diskIni);
     }
     free(outData);
 
@@ -1990,7 +2329,7 @@ extern "C" __declspec(dllexport) int TsmPluginInit(const TsmHost* host, TsmPlugi
 {
     TsmBind(host);
     info->name    = "suntime";
-    info->version = "1.5.10-1.2.0.9";
+    info->version = "1.6.0-1.2.0.9";
 
     ReadSettings();
     if (!g_enabled)
@@ -1999,11 +2338,21 @@ extern "C" __declspec(dllexport) int TsmPluginInit(const TsmHost* host, TsmPlugi
         return 1;
     }
     EnsureMandateResearchVfs();
+
+    if (g_mandates)
+        InstallResearchIniRedirect();
     return 0;
 }
 
 static int StartInner(void)
 {
+
+    g_lifecycleMutex = CreateMutexA(nullptr, FALSE, "Local\\leesun.suntime.lifecycle");
+    if (g_lifecycleMutex && GetLastError() == ERROR_ALREADY_EXISTS) {
+        Logf("suntime  duplicate leesun.suntime Start — skipping patches (already active)");
+        return 0;
+    }
+
     const float workFrac = g_workHours / DAY_HOURS;
     const float freeFrac = g_freeHours / DAY_HOURS;
 

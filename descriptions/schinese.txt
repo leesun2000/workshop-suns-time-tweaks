@@ -1,81 +1,80 @@
 [h1]Sun's Time Tweaks — Work, Wait & Ride[/h1]
 
-调整《工人与资源：苏维埃共和国》中的工作、空闲、车站等待、乘车与出行软上限计时器。
+调整市民工作、闲暇、车站等待、乘车与行程软上限计时，默认接入研究系统（可配置）。
 
-[b]需要[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url] [b]或[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838038411]Republic Mod Loader[/url]（二选一，不要同时用）。游戏 [b]1.2.0.9[/b]。请通过加载器启动，不要用普通 Steam 开始游戏。
+[b]需要[/b] Tesmio API 4 宿主——[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838038411]Republic Mod Loader[/url]（RML）[b]或[/b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477]Glorious Republic Mod Loader[/url]（GRML）。[b]当然只用一个加载器[/b]。游戏 [b]1.2.0.9[/b]。请通过加载器启动，不要直接从 Steam 进——和其他同类脚本模组一样。
 
-在研究总部指令（[b]$TYPE_SOVIET[/b]）或设置 [b]always_on = 1[/b] 之前，保持原版计时器。游戏内这些指令表现为劳动与通勤指令。本页只写数字与安装说明。
+原版时间会一直生效，直到你研究苏联总部指令，或在配置里设置 [b]always_on = 1[/b]。游戏里这些指令写成偏世界观友好的劳动与通勤指示（会根据反馈再改）。
 
-默认小时变化（均可在 [b]suntime.ini[/b] 中修改）：
+默认小时改动（均可在 [b]suntime.ini[/b] 中修改，或通过 GRML 启动器 / 游戏内 [b]F9[/b] 设置）：
 [list]
-[*] 工作日 8h → 12h，空闲 16h → 12h
-[*] 车站等待 1h → 2h
-[*] 乘车上限 4h → 8h，出行软上限 5h → 10h
+[*] 工作日 8 小时 → 12 小时，闲暇 16 小时 → 12 小时
+[*] 车站等待 1 小时 → 2 小时
+[*] 最长乘车 4 小时 → 8 小时，行程软上限 5 小时 → 10 小时
 [/list]
-每项政策都有取消研究，可恢复原版作息。之后仍可再研究任一侧。
+每项政策都有取消指令，可恢复原版日程。之后仍可再研究任一侧。
 
 总部指令：
 [table]
-[tr][th]指令[/th][th]作用（默认；在 suntime.ini 中修改）[/th][/tr]
-[tr][td]苏维埃工人[/td][td]研究节点。解锁劳动与通勤树。本身不改计时器。[/td][/tr]
-[tr][td]延长工作日[/td][td]工作 8 → 12h，空闲 16 → 12h。[/td][/tr]
-[tr][td]恢复标准工作日[/td][td]取消延长工作日。回到 8h 工作与 16h 空闲。[/td][/tr]
-[tr][td]有序候车纪律[/td][td]车站等待 1 → 2h。[/td][/tr]
-[tr][td]远距派遣容忍[/td][td]乘车上限 4 → 8h，出行软上限 5 → 10h。[/td][/tr]
-[tr][td]严格出行规范[/td][td]取消出行类指令。回到 1h 等待、4h 乘车、5h 软上限。[/td][/tr]
+[tr][th]指令[/th][th]作用（默认；可在 suntime.ini 修改）[/th][/tr]
+[tr][td]苏维埃劳动者[/td][td]学习节点。解锁劳动与通勤树。本身不改计时。[/td][/tr]
+[tr][td]延长工作日[/td][td]工作 8→12 小时，闲暇 16→12 小时。[/td][/tr]
+[tr][td]恢复标准工作日[/td][td]取消延长工作日。回到 8 小时工作、16 小时闲暇。[/td][/tr]
+[tr][td]有序候车纪律[/td][td]车站等待 1→2 小时。[/td][/tr]
+[tr][td]长途派遣容忍[/td][td]最长乘车 4→8 小时，行程软上限 5→10 小时。[/td][/tr]
+[tr][td]严格出行规范[/td][td]取消出行相关指令。回到 1 小时等待、4 小时乘车、5 小时软上限。[/td][/tr]
 [/table]
 
 默认值：
 [table]
-[tr][th]项目[/th][th]原版[/th][th]指令下[/th][/tr]
-[tr][td]工作段[/td][td]8h[/td][td]12h[/td][/tr]
-[tr][td]空闲段[/td][td]16h[/td][td]12h[/td][/tr]
-[tr][td]车站等待[/td][td]1h[/td][td]2h[/td][/tr]
-[tr][td]乘车上限[/td][td]4h[/td][td]8h[/td][/tr]
-[tr][td]出行软上限[/td][td]5h[/td][td]10h[/td][/tr]
+[tr][th]项目[/th][th]原版[/th][th]指令生效时[/th][/tr]
+[tr][td]工作时段[/td][td]8 小时[/td][td]12 小时[/td][/tr]
+[tr][td]闲暇时段[/td][td]16 小时[/td][td]12 小时[/td][/tr]
+[tr][td]车站等待[/td][td]1 小时[/td][td]2 小时[/td][/tr]
+[tr][td]最长乘车[/td][td]4 小时[/td][td]8 小时[/td][/tr]
+[tr][td]行程软上限[/td][td]5 小时[/td][td]10 小时[/td][/tr]
 [/table]
 
-小时目标在 [b]suntime.ini[/b] 的 [b]adjusted_*_hours[/b]。研究文本与市民面板使用相同数字。
+小时目标写在 [b]suntime.ini[/b] 里，可按喜好改。研究文本和市民面板也会跟着配置里的同一组数字更新。
 
-跳过总部并立即应用小时： [b]always_on = 1[/b]。用普通标题代替党味名称： [b]lore_friendly = 0[/b]。
+可跳过总部，用 [b]always_on = 1[/b] 立刻套用小时。若要普通标题而不是苏式党政风味：[b]lore_friendly = 0[/b]。
 
 指令界面语言：英语、俄语、德语、波兰语、简体中文（跟随游戏语言，或在 [b]suntime.ini[/b] 设置 [b]ui_language[/b]）。
 
-[h2]要求[/h2]
+[h2]需求[/h2]
 [list]
 [*] Workers & Resources: Soviet Republic [b]1.2.0.9[/b]
-[*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url] [b]或[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838038411]Republic Mod Loader[/url]（RML）。只能用一个加载器。
-[*] 通过加载器启动，不要用普通 Steam 开始游戏
+[*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838038411]Republic Mod Loader[/url]（RML）[b]或[/b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477]Glorious Republic Mod Loader[/url]（GRML）。
+[*] 务必通过加载器启动，不要直接从 Steam 启动。
 [/list]
 
 [h2]安装[/h2]
 [olist]
-[*] 在此订阅。如需则安装 TesmioLoader 或 Republic Mod Loader。
-[*] 在启动器中启用 [b]suntime[/b]。工坊插件会自动检测。
-[*] 通过加载器启动（Tesmio：[b]tesmiolauncher.exe[/b]；RML：其启动器）。
-[*] 在启动器中或 DLL 旁编辑 [b]suntime.ini[/b]：小时目标、[b]always_on[/b]、[b]lore_friendly[/b]。
-[*] 若缺少总部图标，将本物品的 [b]vfs[/b] 文件夹复制到加载器 vfs（Tesmio：[b]tesmioloader/vfs[/b]，RML：[b]rml/vfs[/b]）。
+[*] 在此订阅。若还没有，请安装 TesmioLoader、RML 或 GRML。
+[*] 在对应启动器中启用本模组。各加载器一般会自动发现 Workshop 插件。可随意改配置：是否默认启用、小时数值等。
+[*] 用你选择的加载器启动。
+[*] 在苏联总部做研究以启用指令（默认流程；若改过配置则按配置）。
 [/olist]
 
 [h2]冲突[/h2]
-可与大多数研究树模组共存。指令在启动时并入 Tesmio VFS，不覆盖磁盘上的 [b]research.ini[/b]，因此 Iron Curtain 等树可保留。若其他研究模组重建了树，请重新启动。
+可与多数研究树模组共存。启动时指令合并进 overlay VFS，不覆盖磁盘上的 [b]research.ini[/b]（不同加载器实现略有差异），因此像 Iron Curtain 这类树会保留。若其他研究模组在游戏中重建了树，重新启动通常能修好研究窗口与本模组。
 
-与其他市民计时模组硬冲突（等待、乘车、空闲、工作日），包括工坊 Wait Time 以及旧版 [b]workday12[/b] / [b]waittimes[/b]。不要与 suntime 同时启用。
+当然，与其他市民计时模组（等待、乘车、闲暇、工作日）硬冲突，包括 Workshop Wait Time 以及旧的 [b]workday12[/b] / [b]waittimes[/b]。不要和本模组一起开，只会出问题。
 
 [h2]说明[/h2]
 [list]
-[*] 可在中途加入或移除，对存档安全。
+[*] 可在周目中途安全添加或移除。
 [*] 本身不改存档格式。指令进度就是普通研究。
-[*] 不改昼夜速度或步行距离。
-[*] 尚未覆盖外国车站 / 海关等待。
-[*] 游戏补丁会打断地址，直到本模组适配该版本。
+[*] 不改昼夜速度、步行距离之类（但会更新部分 UI 以匹配新计时）。
+[*] 不触及境外车站 / 海关等待。
+[*] 我打算持续更新，因为自己存档也在用；但游戏补丁会弄坏地址，需要等加载器更新以及本模组更新。
 [/list]
 
 [h2]致谢 / 许可[/h2]
-需要 Tesmio API 4 宿主：MaxLegend 的 TesmioLoader（GPL-3.0），或带 Tesmio 兼容的 Republic Mod Loader。
+需要 Tesmio API 4 宿主：MaxLegend 的 TesmioLoader（GPL-3.0）、带 Tesmio 兼容的 Republic Mod Loader，或带 Tesmio 兼容的 Glorious Republic Mod Loader。
 
-可随游戏更新存活的特征码扫描补丁改编自 jerry_awesome 的 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835507564]Wait Time[/url]（GPL-3.0）。
+可随游戏更新存活的 pattern-scan 补丁改编自 jerry_awesome 的 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835507564]Wait Time[/url]（GPL-3.0）。（下次更新还会继续改进并加内容。）
 
-源码：[url=https://github.com/leesun2000/workshop-suns-time-tweaks]GitHub[/url]（GPL-3.0）。
+源码 GH 仓库：[url=https://github.com/leesun2000/workshop-suns-time-tweaks]GitHub[/url]（GPL-3.0）。提醒：只从公开源码的作者下载脚本模组——这里有源码，且能编译出与 Workshop 发布完全一致的版本。
 
-AI 工具协助了开发与调试。
+开发与调试有 AI 工具协助。
