@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "leesun.suntime",
   "name": "Sun's Time Tweaks",
-  "version": "1.6.0-1.2.0.9",
+  "version": "1.6.3-1.2.0.9",
   "author": "leesun2000",
   "workshopId": "3848369206",
   "description": "Citizen workday, station wait, ride and travel soft-cap tweaks for Workers & Resources 1.2.0.9, with optional Party HQ mandates. TesmioLoader API 4 plugin; loads under RML/GRML via the Tesmio compatibility host. Do not run alongside Wait Time or other citizen-timer plugins.",

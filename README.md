@@ -34,7 +34,7 @@ Do not run alongside Workshop Wait Time or other citizen-timer plugins (`workday
 
 ## Build
 
-Needs a local TesmioLoader tree with `tesmio_plugin.h` / API headers on the include path. Compile `plugins/suntime.cpp` as a `/LD` DLL the same way other Tesmio plugins are built.
+Needs a local TesmioLoader tree with `tesmio_plugin.h` / API headers on the include path. Compile `plugins/suntime.cpp` as a `/LD` DLL with **`/utf-8`** (or `/source-charset:utf-8`) — without it, non-English mandate `L"..."` strings mojibake on Western code-page hosts.
 
 ## Steam Workshop
 

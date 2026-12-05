@@ -1,0 +1,10 @@
+Sun's Time Tweaks — build note
+==============================
+
+Compile plugins/suntime.cpp (with suntime_i18n.inl) as a /LD DLL using MSVC with:
+
+  cl ... /EHsc /utf-8 /LD ...
+
+/utf-8 (or /source-charset:utf-8) is required. The i18n packs are UTF-8 source
+with L"..." wide literals (ru/de/pl/zh). Without /utf-8 on a Western code-page
+host, mandate UI text ships as mojibake while English still looks fine.
