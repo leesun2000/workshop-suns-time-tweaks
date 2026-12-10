@@ -4,7 +4,7 @@ Zmienia timery pracy, czasu wolnego, czekania na przystanku, jazdy i miękkiego 
 
 [b]Wymaga[/b] hosta Tesmio API 4 — [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838038411]Republic Mod Loader[/url] (RML) [b]albo[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477]Glorious Republic Mod Loader[/url] (GRML). [b]Oczywiście tylko jeden loader[/b]. Gra [b]1.2.0.9[/b]. Uruchamiaj przez loader, nie ze Steama — jak przy innych podobnych modach skryptowych.
 
-Czas vanilla zostaje, dopóki nie zbadacie mandatów sowieckiego HQ albo nie ustawicie [b]always_on = 1 w configu[/b]. W grze mandaty są podane jako dość lore’owe dyrektywy pracy i dojazdów (mogą się poprawiać po feedbacku).
+Czas vanilla (albo własne bazowe godziny [b]default_*[/b]) zostaje, dopóki nie zbadacie mandatów sowieckiego HQ albo nie ustawicie [b]always_on = 1[/b] w configu. W grze mandaty są podane jako dość lore’owe dyrektywy pracy i dojazdów (mogą się poprawiać po feedbacku).
 
 Domyślne zmiany godzin (edytowalne w [b]suntime.ini[/b] albo przez launcher GRML / ustawienia [b]F9[/b] w grze):
 [list]
@@ -12,7 +12,7 @@ Domyślne zmiany godzin (edytowalne w [b]suntime.ini[/b] albo przez launcher GRM
 [*] Czekanie na przystanku 1h → 2h
 [*] Maks. jazda 4h → 8h, miękki limit podróży 5h → 10h
 [/list]
-Każda polityka ma mandat anulujący, który przywraca fabryczny rozkład. Później można zbadać którąś stronę ponownie.
+Każda polityka ma mandat anulujący, który przywraca bazowy rozkład (domyślnie vanilla albo to, co ustawicie w [b]default_*[/b]). Później można zbadać którąś stronę ponownie.
 
 Mandaty HQ:
 [table]
@@ -27,7 +27,7 @@ Mandaty HQ:
 
 Domyślne:
 [table]
-[tr][th]Obszar[/th][th]Vanilla[/th][th]Pod mandatem[/th][/tr]
+[tr][th]Obszar[/th][th]Domyślna baza[/th][th]Pod mandatem[/th][/tr]
 [tr][td]Blok pracy[/td][td]8h[/td][td]12h[/td][/tr]
 [tr][td]Blok wolnego[/td][td]16h[/td][td]12h[/td][/tr]
 [tr][td]Czekanie na przystanku[/td][td]1h[/td][td]2h[/td][/tr]
@@ -35,7 +35,7 @@ Domyślne:
 [tr][td]Miękki limit podróży[/td][td]5h[/td][td]10h[/td][/tr]
 [/table]
 
-Cele godzinowe są w [b]suntime.ini[/b] i możesz je ustawić jak chcesz. Teksty badań i panel obywatela też biorą te same liczby z configu.
+Zarówno wartości bazowe ([b]default_*[/b]), jak i cele mandatów ([b]adjusted_*[/b]) są w [b]suntime.ini[/b] (oraz w ustawieniach [b]F9[/b] w GRML) i możesz je ustawić jak chcesz; teksty badań i panel obywatela aktualizują się automatycznie.
 
 HQ można pominąć i od razu włączyć godziny przez [b]always_on = 1[/b]. Zwykłe tytuły zamiast sowieckiego klimatu partyjnego: [b]lore_friendly = 0[/b].
 

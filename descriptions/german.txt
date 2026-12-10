@@ -4,7 +4,7 @@
 
 [b]Benötigt[/b] einen Tesmio-API-4-Host — [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838038411]Republic Mod Loader[/url] (RML) [b]oder[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477]Glorious Republic Mod Loader[/url] (GRML). [b]Natürlich nur ein Loader[/b]. Spiel [b]1.2.0.9[/b]. Starte über den Loader, nicht über Steam — wie bei anderen ähnlichen Script-Mods.
 
-Die Vanilla-Zeiten bleiben, bis du Sowjet-HQ-Mandate erforschst oder [b]always_on = 1 in der Config[/b] setzt. Im Spiel sind die Mandate als eher lore-freundliche Arbeits- und Pendel-Direktiven formuliert (Verbesserungen nach Feedback möglich).
+Die Vanilla-Zeiten (oder deine eigenen [b]default_*[/b]-Basisstunden) bleiben aktiv, bis du Sowjet-HQ-Mandate erforschst oder [b]always_on = 1[/b] in der Config setzt. Im Spiel sind die Mandate als eher lore-freundliche Arbeits- und Pendel-Direktiven formuliert (Verbesserungen nach Feedback möglich).
 
 Standard-Stundenänderungen (alles editierbar in [b]suntime.ini[/b] oder über den GRML-Launcher / Ingame-[b]F9[/b]-Einstellungen):
 [list]
@@ -12,7 +12,7 @@ Standard-Stundenänderungen (alles editierbar in [b]suntime.ini[/b] oder über d
 [*] Stationswarten 1h → 2h
 [*] Max. Fahrt 4h → 8h, weiches Reiselimit 5h → 10h
 [/list]
-Jede Richtlinie hat eine Abbruch-Mandate, die den Standardplan wiederherstellt. Beides lässt sich später erneut erforschen.
+Jede Richtlinie hat ein Abbruch-Mandat, das deinen Basisplan wiederherstellt (standardmäßig Vanilla oder das, was du in [b]default_*[/b] gesetzt hast). Beides lässt sich später erneut erforschen.
 
 HQ-Mandate:
 [table]
@@ -27,7 +27,7 @@ HQ-Mandate:
 
 Defaults:
 [table]
-[tr][th]Bereich[/th][th]Vanilla[/th][th]Unter Mandat[/th][/tr]
+[tr][th]Bereich[/th][th]Standard-Basis[/th][th]Unter Mandat[/th][/tr]
 [tr][td]Arbeitsblock[/td][td]8h[/td][td]12h[/td][/tr]
 [tr][td]Freizeitblock[/td][td]16h[/td][td]12h[/td][/tr]
 [tr][td]Stationswarten[/td][td]1h[/td][td]2h[/td][/tr]
@@ -35,7 +35,7 @@ Defaults:
 [tr][td]Weiches Reiselimit[/td][td]5h[/td][td]10h[/td][/tr]
 [/table]
 
-Die Stundenziele stehen in [b]suntime.ini[/b] und kannst du beliebig anpassen. Forschungstexte und Bürgerpanel übernehmen dieselben Zahlen aus der Config.
+Sowohl die Ausgangsbasis ([b]default_*[/b]) als auch die Mandatsziele ([b]adjusted_*[/b]) stehen in [b]suntime.ini[/b] (sowie in den [b]F9[/b]-Einstellungen von GRML) und lassen sich beliebig anpassen; Forschungstexte und Bürgerpanel übernehmen die Werte automatisch.
 
 HQ überspringen und Stunden sofort anwenden: [b]always_on = 1[/b]. Schlichte Titel statt sowjetischem Parteiflair: [b]lore_friendly = 0[/b].
 

@@ -4,7 +4,7 @@ Changes citizen work, free time, station wait, ride, and travel soft-cap timers 
 
 [b]Requires[/b] a Tesmio API 4 host — [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838038411]Republic Mod Loader[/url] (RML), [b]or[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477]Glorious Republic Mod Loader[/url] (GRML). [b]One loader only of course[/b]. Game [b]1.2.0.9[/b]. Ensure you run through the loader, not from steam as you already might know from using other similar script mods.
 
-Vanilla times will stay in force until you research Soviet HQ mandates, or set [b]always_on = 1 in the config[/b]. In game those mandates are presented as kinda lore friendly labour and commute directives (subject to improvements based on feedback).
+Vanilla times (or your custom [b]default_*[/b] baseline hours) stay in force until you research Soviet HQ mandates, or set [b]always_on = 1[/b] in the config. In game those mandates are presented as kinda lore friendly labour and commute directives (subject to improvements based on feedback).
 
 Default hour changes (all editable in [b]suntime.ini[/b], or via GRML launcher / in-game [b]F9[/b] settings):
 [list]
@@ -12,7 +12,7 @@ Default hour changes (all editable in [b]suntime.ini[/b], or via GRML launcher /
 [*] Station wait 1h to 2h
 [*] Ride max 4h to 8h, travel soft cap 5h to 10h
 [/list]
-Each policy has a cancel mandate option that restores the stock schedule. You can reissue either side later.
+Each policy has a cancel mandate option that restores your baseline schedule (vanilla by default, or whatever you set in [b]default_*[/b]). You can reissue either side later.
 
 HQ mandates:
 [table]
@@ -27,7 +27,7 @@ HQ mandates:
 
 Defaults:
 [table]
-[tr][th]Front[/th][th]Vanilla[/th][th]Under mandate[/th][/tr]
+[tr][th]Front[/th][th]Default baseline[/th][th]Under mandate[/th][/tr]
 [tr][td]Work block[/td][td]8h[/td][td]12h[/td][/tr]
 [tr][td]Free block[/td][td]16h[/td][td]12h[/td][/tr]
 [tr][td]Station wait[/td][td]1h[/td][td]2h[/td][/tr]
@@ -35,7 +35,7 @@ Defaults:
 [tr][td]Travel soft cap[/td][td]5h[/td][td]10h[/td][/tr]
 [/table]
 
-Hour targets live in [b]suntime.ini[/b] and can be modified to whatever you prefer. Research text and the citizen panel also update with those same numbers in the config.
+Both starting baselines ([b]default_*[/b]) and mandate targets ([b]adjusted_*[/b]) live in [b]suntime.ini[/b] (and GRML's [b]F9[/b] settings) and can be modified to whatever you prefer. Research text and the citizen panel update automatically to match.
 
 You can skip HQ and apply the hours immediately with [b]always_on = 1[/b]. And if you want plain titles instead of some Soviet party flavour: [b]lore_friendly = 0[/b].
 
@@ -57,7 +57,7 @@ Mandate UI languages: English, Russian, German, Polish, Simplified Chinese (foll
 [/olist]
 
 [h2]Conflicts[/h2]
-Works with most research-tree mods. I setup the Mandates to merge into overlay VFS at launch and do not overwrite disk (Handled slightly differently based on loader) [b]research.ini[/b], so trees like Iron Curtain stay intact. If another research mod rebuilds its tree in game, a relaunch will fix any issues with the researh window and this mod.
+Works with most research-tree mods. I setup the Mandates to merge into overlay VFS at launch and do not overwrite disk (Handled slightly differently based on loader) [b]research.ini[/b], so trees like Iron Curtain stay intact. If another research mod rebuilds its tree in game, a relaunch will fix any issues with the research window and this mod.
 
 Of course, hard conflict with other citizen-timing mods (wait, ride, free time, workday), including Workshop Wait Time and older [b]workday12[/b] / [b]waittimes[/b]. Do not run those with this mod, it will just create issues.
 
@@ -67,7 +67,7 @@ Of course, hard conflict with other citizen-timing mods (wait, ride, free time, 
 [*] Does not change the save format by itself. Mandate progress is ordinary research.
 [*] Does not touch day/night speed or walking distance or anything like that (Does touch certain UI elements to update the UI of the timings).
 [*] Foreign station / customs waits are not touched.
-[*] I plan to keep this mod updated because I play with it in my own saves, but a game patch will break addresses until this is updated for that build. You'll need to wait for an update to your loader, plus and update to this mod.
+[*] I plan to keep this mod updated because I play with it in my own saves, but a game patch will break addresses until this is updated for that build. You'll need to wait for an update to your loader, plus an update to this mod.
 [/list]
 
 [h2]Credits / license[/h2]

@@ -4,7 +4,7 @@
 
 [b]需要[/b] Tesmio API 4 宿主——[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177]TesmioLoader[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838038411]Republic Mod Loader[/url]（RML）[b]或[/b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477]Glorious Republic Mod Loader[/url]（GRML）。[b]当然只用一个加载器[/b]。游戏 [b]1.2.0.9[/b]。请通过加载器启动，不要直接从 Steam 进——和其他同类脚本模组一样。
 
-原版时间会一直生效，直到你研究苏联总部指令，或在配置里设置 [b]always_on = 1[/b]。游戏里这些指令写成偏世界观友好的劳动与通勤指示（会根据反馈再改）。
+原版时间（或你自定义的 [b]default_*[/b] 基准小时）会一直生效，直到你研究苏联总部指令，或在配置里设置 [b]always_on = 1[/b]。游戏里这些指令写成偏世界观友好的劳动与通勤指示（会根据反馈再改）。
 
 默认小时改动（均可在 [b]suntime.ini[/b] 中修改，或通过 GRML 启动器 / 游戏内 [b]F9[/b] 设置）：
 [list]
@@ -12,7 +12,7 @@
 [*] 车站等待 1 小时 → 2 小时
 [*] 最长乘车 4 小时 → 8 小时，行程软上限 5 小时 → 10 小时
 [/list]
-每项政策都有取消指令，可恢复原版日程。之后仍可再研究任一侧。
+每项政策都有取消指令，可恢复你的基准日程（默认为原版，或你在 [b]default_*[/b] 中设定的数值）。之后仍可再研究任一侧。
 
 总部指令：
 [table]
@@ -27,7 +27,7 @@
 
 默认值：
 [table]
-[tr][th]项目[/th][th]原版[/th][th]指令生效时[/th][/tr]
+[tr][th]项目[/th][th]默认基准[/th][th]指令生效时[/th][/tr]
 [tr][td]工作时段[/td][td]8 小时[/td][td]12 小时[/td][/tr]
 [tr][td]闲暇时段[/td][td]16 小时[/td][td]12 小时[/td][/tr]
 [tr][td]车站等待[/td][td]1 小时[/td][td]2 小时[/td][/tr]
@@ -35,7 +35,7 @@
 [tr][td]行程软上限[/td][td]5 小时[/td][td]10 小时[/td][/tr]
 [/table]
 
-小时目标写在 [b]suntime.ini[/b] 里，可按喜好改。研究文本和市民面板也会跟着配置里的同一组数字更新。
+起始基准（[b]default_*[/b]）和指令目标（[b]adjusted_*[/b]）都写在 [b]suntime.ini[/b] 里（也可在 GRML 的 [b]F9[/b] 设置中调整），可按喜好任意修改；研究文本和市民面板会自动同步更新。
 
 可跳过总部，用 [b]always_on = 1[/b] 立刻套用小时。若要普通标题而不是苏式党政风味：[b]lore_friendly = 0[/b]。
 
