@@ -46,7 +46,49 @@ controls:
     tooltip: "Language for mandate titles/descriptions. auto = game LANGUAGE2, then Windows UI language."
 
   - type: header
-    label: Day schedule
+    label: Baseline defaults (before Party HQ)
+  - type: select
+    section: suntime
+    key: default_work_hours
+    label: Default workday
+    options: ["6", "8", "9", "10", "12", "14", "16"]
+    default: "8"
+    tooltip: "Starting workday hours before Extended working day is researched (and after cancel). Vanilla 8."
+
+  - type: select
+    section: suntime
+    key: default_free_hours
+    label: Default free time
+    options: ["8", "10", "12", "14", "15", "16", "18"]
+    default: "16"
+    tooltip: "Starting free-time hours before Extended working day is researched (and after cancel). Vanilla 16."
+
+  - type: select
+    section: suntime
+    key: default_station_wait_hours
+    label: Default station wait
+    options: ["1", "1.5", "2", "3", "4", "6"]
+    default: "1"
+    tooltip: "Starting station wait hours before Orderly waiting discipline is researched (and after cancel). Vanilla 1."
+
+  - type: select
+    section: suntime
+    key: default_vehicle_ride_hours
+    label: Default max ride
+    options: ["4", "6", "8", "10", "12", "16"]
+    default: "4"
+    tooltip: "Starting max vehicle ride hours before Long-distance assignment is researched (and after cancel). Vanilla 4."
+
+  - type: select
+    section: suntime
+    key: default_travel_soft_hours
+    label: Default travel soft-cap
+    options: ["5", "8", "10", "12", "15", "20"]
+    default: "5"
+    tooltip: "Starting travel soft-cap hours before Long-distance assignment is researched (and after cancel). Vanilla 5."
+
+  - type: header
+    label: Day schedule (under mandate / always on)
   - type: select
     section: suntime
     key: adjusted_work_hours

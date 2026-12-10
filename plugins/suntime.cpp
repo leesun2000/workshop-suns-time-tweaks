@@ -8,32 +8,6 @@
 #define VANILLA_FREE_HOURS  16.0f
 #define DAY_HOURS           24.0f
 
-static const float kVanillaWorkFrac = VANILLA_WORK_HOURS / DAY_HOURS;
-static const float kVanillaFreeFrac = VANILLA_FREE_HOURS / DAY_HOURS;
-
-#define RVA_WORK_FRAC  0x9512E0
-#define RVA_FREE_FRAC  0x9513CC
-
-static const BYTE kSchedStoreOp[] = { 0xC7, 0x45, 0x24 };
-
-static const DWORD kWorkStores[] = {
-    0x57B146, 0x57B2F8, 0x57BA3F, 0x57BBAB,
-    0x57C298, 0x57C404, 0x57CAF1, 0x57CC5D,
-};
-static const DWORD kFreeStores[] = {
-    0x57B209, 0x57B365, 0x57BAEB, 0x57BC05,
-    0x57C344, 0x57C45E, 0x57CB9D, 0x57CCB7,
-};
-static const DWORD kWorkLoads[] = {
-    0x5805CA, 0x5806FF, 0x580A6E, 0x5816D8, 0x582C26, 0x582DA0,
-    0x5837F3,
-};
-static const DWORD kFreeLoads[] = {
-    0x580820, 0x58094D, 0x581069, 0x581D47,
-    0x58316D, 0x583309, 0x583939, 0x5839A1,
-    0x583707,
-};
-
 #define RVA_UI_FREE_DENOM    0x7FBEB8
 #define RVA_UI_FREE_MUL16    0x7FBEC7
 #define RVA_UI_WORK_DENOM    0x7FC8C1
@@ -61,29 +35,6 @@ static const BYTE kUiDenomOp[] = { 0xC7, 0x44, 0x24, 0x28 };
 #define VANILLA_TRAVEL_TYPE4  2.0f
 #define VANILLA_FREE_ACTIVITY 16.0f
 
-#define RVA_TRAVEL_SOFT   0x951C70
-#define RVA_TRAVEL_TYPE4  0x951838
-
-static const BYTE kStationStoreOp[] = { 0xC7, 0x45, 0x24 };
-static const BYTE kRideStoreOp[] = { 0x41, 0xC7, 0x45, 0x18 };
-
-static const DWORD kStationStores[] = {
-    0x57A728, 0x57A7F9, 0x57A8BB, 0x57A9B5, 0x57AA11,
-    0x57AB0B, 0x57B6CF, 0x57BF28, 0x57C781, 0x57CFDA,
-};
-static const DWORD kRideMaxStores[] = {
-    0x5232FF, 0x523350, 0x523459, 0x523499,
-};
-static const DWORD kRide2Stores[] = { 0x5232F5, 0x5235A1 };
-static const DWORD kRide3Stores[] = { 0x52333E };
-static const DWORD kRide15Stores[] = { 0x523327 };
-static const DWORD kTravelSoftLoads[] = {
-    0x588B27, 0x588C1A, 0x588C7C,
-};
-static const DWORD kTravelType4Loads[] = {
-    0x588B1D, 0x588C72,
-};
-
 struct Pattern {
     const char* name;
     const char* hex;
@@ -110,29 +61,39 @@ static const Pattern kPatLoads = {
     "xmm7/xmm8 limit loads",
     "F3 0F 10 3D ?? ?? ?? ?? 45 0F 29 43 98 F3 44 0F 10 05 ?? ?? ?? ??", 0};
 
+static const Pattern kPatWorkTick = {
+    "work shift tick",
+    "F3 0F 59 C6 F3 0F 58 83 90 00 00 00 41 0F 2F C0 F3 0F 11 83 90 00 00 00", 0};
+
+static const Pattern kPatFreeTick = {
+    "free time tick",
+    "F3 0F 58 43 30 F3 0F 11 43 30 F3 0F 10 43 30 41 0F 2F C0", 0};
+
 static const size_t kXmm8LoadOff = 13;
 static const BYTE kStationCmpOrig[9] = {
     0x41, 0x0F, 0x2F, 0xC0, 0xF3, 0x0F, 0x11, 0x43, 0x68};
 static const size_t kFreeCmpLen = 10;
+static const size_t kWorkTickLen = 12;
+static const size_t kFreeTickLen = 10;
 
-#define BLOCK_SIZE      0x80
+#define BLOCK_SIZE      0x100
 #define CAVE_STATION    0x00
 #define CAVE_FREE       0x20
-#define SLOT_CMP_STN    0x40
-#define SLOT_CMP_VEH    0x44
-#define SLOT_CMP_SEC    0x48
-#define SLOT_CMP_FEND   0x4C
-#define SLOT_CMP_FGATE  0x50
+#define CAVE_WORK_TICK  0x40
+#define CAVE_FREE_TICK  0x60
+#define SLOT_CMP_STN    0x80
+#define SLOT_CMP_VEH    0x84
+#define SLOT_CMP_SEC    0x88
+#define SLOT_CMP_FEND   0x8C
+#define SLOT_CMP_FGATE  0x90
+#define SLOT_WORK_RATE  0x94
+#define SLOT_FREE_RATE  0x98
 
-#define SLOT_WORK      0
-#define SLOT_FREE      1
-#define SLOT_SOFT      2
-#define SLOT_TYPE4     3
-#define SLOT_UI_WORK     4
-#define SLOT_UI_FREE     5
-#define SLOT_UI_RIDE     6
-#define SLOT_UI_WAIT60   7
-#define SLOT_UI_RIDE_DIV 8
+#define SLOT_UI_WORK     0
+#define SLOT_UI_FREE     1
+#define SLOT_UI_RIDE     2
+#define SLOT_UI_WAIT60   3
+#define SLOT_UI_RIDE_DIV 4
 
 static int   g_enabled = 1;
 
@@ -205,6 +166,7 @@ struct MandateTargets {
     float freeActivity;
 };
 
+static MandateTargets g_defaults;
 static MandateTargets g_targets;
 static int g_appliedMask = -1;
 
@@ -322,11 +284,11 @@ static void RebuildMandateStrings()
     FmtHoursW(sw, 32, g_targets.stationWait);
     FmtHoursW(rm, 32, g_targets.rideMax);
     FmtHoursW(soft, 32, g_targets.travelSoft);
-    FmtHoursW(vWh, 32, VANILLA_WORK_HOURS);
-    FmtHoursW(vFh, 32, VANILLA_FREE_HOURS);
-    FmtHoursW(vSw, 32, VANILLA_STATION_WAIT);
-    FmtHoursW(vRm, 32, VANILLA_RIDE_MAX);
-    FmtHoursW(vSoft, 32, VANILLA_TRAVEL_SOFT);
+    FmtHoursW(vWh, 32, g_defaults.workHours);
+    FmtHoursW(vFh, 32, g_defaults.freeHours);
+    FmtHoursW(vSw, 32, g_defaults.stationWait);
+    FmtHoursW(vRm, 32, g_defaults.rideMax);
+    FmtHoursW(vSoft, 32, g_defaults.travelSoft);
 
     g_uiLang = DetectUiLanguage();
     if (g_uiLang < 0 || g_uiLang >= SUNT_LANG_COUNT)
@@ -586,8 +548,6 @@ static void DiagSanity(const char* tag)
             Diagf("suntime.diag SANITY FAIL [%s] %s", tag, msg);
     };
 
-    const float workFrac = g_workHours / DAY_HOURS;
-    const float freeFrac = g_freeHours / DAY_HOURS;
     if (fabsf(g_workHours + g_freeHours - DAY_HOURS) > 0.05f) {
         char b[128];
         _snprintf_s(b, sizeof(b), _TRUNCATE, "work+free=%.2fh (want 24)", g_workHours + g_freeHours);
@@ -595,14 +555,14 @@ static void DiagSanity(const char* tag)
     }
 
     if (g_mandates && g_appliedMask == 0) {
-        if (fabsf(g_workHours - VANILLA_WORK_HOURS) > 0.05f ||
-            fabsf(g_freeHours - VANILLA_FREE_HOURS) > 0.05f ||
-            fabsf(g_stationWait - VANILLA_STATION_WAIT) > 0.05f ||
-            fabsf(g_rideMax - VANILLA_RIDE_MAX) > 0.05f ||
-            fabsf(g_travelSoft - VANILLA_TRAVEL_SOFT) > 0.05f) {
+        if (fabsf(g_workHours - g_defaults.workHours) > 0.05f ||
+            fabsf(g_freeHours - g_defaults.freeHours) > 0.05f ||
+            fabsf(g_stationWait - g_defaults.stationWait) > 0.05f ||
+            fabsf(g_rideMax - g_defaults.rideMax) > 0.05f ||
+            fabsf(g_travelSoft - g_defaults.travelSoft) > 0.05f) {
             char b[192];
             _snprintf_s(b, sizeof(b), _TRUNCATE,
-                        "mask=0 but hours not vanilla (work=%.1f wait=%.1f ride=%.1f soft=%.1f)",
+                        "mask=0 but hours not baseline (work=%.1f wait=%.1f ride=%.1f soft=%.1f)",
                         g_workHours, g_stationWait, g_rideMax, g_travelSoft);
             bad(b);
         }
@@ -618,10 +578,6 @@ static void DiagSanity(const char* tag)
             _snprintf_s(b, sizeof(b), _TRUNCATE, "slot %s=%.4f want %.4f", name, got, want);
             bad(b);
         };
-        slotBad("work", g_slot[SLOT_WORK], workFrac);
-        slotBad("free", g_slot[SLOT_FREE], freeFrac);
-        slotBad("soft", g_slot[SLOT_SOFT], g_travelSoft);
-        slotBad("type4", g_slot[SLOT_TYPE4], g_travelType4);
         slotBad("uiWork", g_slot[SLOT_UI_WORK], g_workHours);
         slotBad("uiFree", g_slot[SLOT_UI_FREE], g_freeHours);
         slotBad("uiRide", g_slot[SLOT_UI_RIDE], g_rideMax);
@@ -633,22 +589,26 @@ static void DiagSanity(const char* tag)
     }
 
     if (g_block && g_haveLiveBases) {
-        float s = 0, v = 0, fe = 0, fg = 0;
+        float s = 0, v = 0, fe = 0, fg = 0, wr = 0, fr = 0;
         memcpy(&s, g_block + SLOT_CMP_STN, 4);
         memcpy(&v, g_block + SLOT_CMP_VEH, 4);
         memcpy(&fe, g_block + SLOT_CMP_FEND, 4);
         memcpy(&fg, g_block + SLOT_CMP_FGATE, 4);
+        memcpy(&wr, g_block + SLOT_WORK_RATE, 4);
+        memcpy(&fr, g_block + SLOT_FREE_RATE, 4);
         auto caveBad = [&](const char* name, float got, float want) {
             if (fabsf(got - want) <= 0.05f) return;
             char b[160];
             _snprintf_s(b, sizeof(b), _TRUNCATE,
-                        "cave %s=%.1f want %.1f (delta %.1f)", name, got, want, got - want);
+                        "cave %s=%.3f want %.3f (delta %.3f)", name, got, want, got - want);
             bad(b);
         };
         caveBad("station", s, expStn);
         caveBad("vehicle", v, expVeh);
         caveBad("freeEnd", fe, expFe);
         caveBad("freeGate", fg, expFg);
+        caveBad("workRate", wr, VANILLA_WORK_HOURS / g_workHours);
+        caveBad("freeRate", fr, VANILLA_FREE_HOURS / g_freeHours);
 
         if (fabsf(g_freeActivity - VANILLA_FREE_ACTIVITY) < 0.05f &&
             fe > g_baseFreeEnd * 1.5f) {
@@ -658,22 +618,6 @@ static void DiagSanity(const char* tag)
                         "citizens will stall in free time",
                         fe, g_baseFreeEnd);
             bad(b);
-        }
-    }
-
-    if (g_exeBase && g_diag >= 2) {
-        BYTE* site = g_exeBase + kWorkStores[0];
-        if (memcmp(site, kSchedStoreOp, sizeof(kSchedStoreOp)) == 0) {
-            float imm = 0.0f;
-            memcpy(&imm, site + sizeof(kSchedStoreOp), 4);
-            Diagf("suntime.diag [%s] sample work-store[0] imm=%.4f want=%.4f",
-                  tag, imm, workFrac);
-            if (fabsf(imm - workFrac) > 0.001f) {
-                char b[128];
-                _snprintf_s(b, sizeof(b), _TRUNCATE,
-                            "work-store[0] imm=%.4f want=%.4f", imm, workFrac);
-                bad(b);
-            }
         }
     }
 
@@ -698,26 +642,26 @@ static void DiagTickTable(const char* tag)
     }
     float stnTicks = 0, vehTicks = 0, freeEnd = 0, freeGate = 0;
     ExpectedTicks(&stnTicks, &vehTicks, &freeEnd, &freeGate);
-    Diagf("suntime.diag [%s] hours work=%.2f free=%.2f wait=%.2f ride=%.2f soft=%.2f type4=%.2f freeAct=%.2f",
-          tag, g_workHours, g_freeHours, g_stationWait, g_rideMax, g_travelSoft,
-          g_travelType4, g_freeActivity);
-    Diagf("suntime.diag [%s] ticks station=%.1f vehicle=%.1f freeEnd=%.1f freeGate=%.1f  fracs work=%.4f free=%.4f",
+    Diagf("suntime.diag [%s] hours work=%.2f free=%.2f wait=%.2f ride=%.2f soft=%.2f freeAct=%.2f",
+          tag, g_workHours, g_freeHours, g_stationWait, g_rideMax, g_travelSoft, g_freeActivity);
+    Diagf("suntime.diag [%s] ticks station=%.1f vehicle=%.1f freeEnd=%.1f freeGate=%.1f  rates work=%.4f free=%.4f",
           tag, stnTicks, vehTicks, freeEnd, freeGate,
-          g_workHours / DAY_HOURS, g_freeHours / DAY_HOURS);
+          VANILLA_WORK_HOURS / g_workHours, VANILLA_FREE_HOURS / g_freeHours);
     if (g_slot) {
-        Diagf("suntime.diag [%s] slots work=%.4f free=%.4f soft=%.3f type4=%.3f uiW=%.1f uiF=%.1f uiR=%.1f uiWait60=%.1f uiRideDiv=%.1f",
-              tag, g_slot[SLOT_WORK], g_slot[SLOT_FREE], g_slot[SLOT_SOFT], g_slot[SLOT_TYPE4],
-              g_slot[SLOT_UI_WORK], g_slot[SLOT_UI_FREE], g_slot[SLOT_UI_RIDE], g_slot[SLOT_UI_WAIT60],
-              g_slot[SLOT_UI_RIDE_DIV]);
+        Diagf("suntime.diag [%s] slots uiW=%.1f uiF=%.1f uiR=%.1f uiWait60=%.1f uiRideDiv=%.1f",
+              tag, g_slot[SLOT_UI_WORK], g_slot[SLOT_UI_FREE], g_slot[SLOT_UI_RIDE],
+              g_slot[SLOT_UI_WAIT60], g_slot[SLOT_UI_RIDE_DIV]);
     }
     if (g_block) {
-        float s = 0, v = 0, fe = 0, fg = 0;
+        float s = 0, v = 0, fe = 0, fg = 0, wr = 0, fr = 0;
         memcpy(&s, g_block + SLOT_CMP_STN, 4);
         memcpy(&v, g_block + SLOT_CMP_VEH, 4);
         memcpy(&fe, g_block + SLOT_CMP_FEND, 4);
         memcpy(&fg, g_block + SLOT_CMP_FGATE, 4);
-        Diagf("suntime.diag [%s] cave station=%.1f vehicle=%.1f freeEnd=%.1f freeGate=%.1f",
-              tag, s, v, fe, fg);
+        memcpy(&wr, g_block + SLOT_WORK_RATE, 4);
+        memcpy(&fr, g_block + SLOT_FREE_RATE, 4);
+        Diagf("suntime.diag [%s] cave station=%.1f vehicle=%.1f freeEnd=%.1f freeGate=%.1f workRate=%.4f freeRate=%.4f",
+              tag, s, v, fe, fg, wr, fr);
     }
     DiagSanity(tag);
 }
@@ -776,15 +720,6 @@ static void DiagResearchDump(void* game, const char* tag)
     }
 }
 
-static void WriteImmFloat(DWORD siteRva, const BYTE* op, size_t opLen, float value, const char* label)
-{
-    BYTE* site = g_exeBase + siteRva;
-    if (memcmp(site, op, opLen) != 0) return;
-    float now = *(const float*)(site + opLen);
-    if (now == value) return;
-    WriteCode(site + opLen, &value, sizeof(value), label);
-}
-
 static void WriteUiDenomLive(DWORD siteRva, int value, const char* label)
 {
     BYTE* site = g_exeBase + siteRva;
@@ -798,9 +733,6 @@ static void ApplyLiveProfile(float work, float freeH, float station, float ride,
                              float ride2, float ride3, float ride15,
                              float soft, float type4, float freeAct, const char* why)
 {
-    const float workFrac = work / DAY_HOURS;
-    const float freeFrac = freeH / DAY_HOURS;
-
     g_workHours = work;
     g_freeHours = freeH;
     g_stationWait = station;
@@ -813,33 +745,12 @@ static void ApplyLiveProfile(float work, float freeH, float station, float ride,
     g_freeActivity = freeAct;
 
     if (g_slot) {
-        g_slot[SLOT_WORK] = workFrac;
-        g_slot[SLOT_FREE] = freeFrac;
-        g_slot[SLOT_SOFT] = soft;
-        g_slot[SLOT_TYPE4] = type4;
         g_slot[SLOT_UI_WORK] = work;
         g_slot[SLOT_UI_FREE] = freeH;
         g_slot[SLOT_UI_RIDE] = ride;
         g_slot[SLOT_UI_WAIT60] = 60.0f;
         g_slot[SLOT_UI_RIDE_DIV] = (float)((double)g_baseVehTicks *
                                            (ride / (double)VANILLA_RIDE_MAX));
-    }
-
-    for (int i = 0; i < (int)(sizeof(kWorkStores) / sizeof(kWorkStores[0])); i++)
-        WriteImmFloat(kWorkStores[i], kSchedStoreOp, sizeof(kSchedStoreOp), workFrac, "live work");
-    for (int i = 0; i < (int)(sizeof(kFreeStores) / sizeof(kFreeStores[0])); i++)
-        WriteImmFloat(kFreeStores[i], kSchedStoreOp, sizeof(kSchedStoreOp), freeFrac, "live free");
-    for (int i = 0; i < (int)(sizeof(kStationStores) / sizeof(kStationStores[0])); i++)
-        WriteImmFloat(kStationStores[i], kStationStoreOp, sizeof(kStationStoreOp), station, "live station");
-    for (int i = 0; i < (int)(sizeof(kRideMaxStores) / sizeof(kRideMaxStores[0])); i++)
-        WriteImmFloat(kRideMaxStores[i], kRideStoreOp, sizeof(kRideStoreOp), ride, "live ride4");
-    if (g_patchAlts) {
-        for (int i = 0; i < (int)(sizeof(kRide2Stores) / sizeof(kRide2Stores[0])); i++)
-            WriteImmFloat(kRide2Stores[i], kRideStoreOp, sizeof(kRideStoreOp), ride2, "live ride2");
-        for (int i = 0; i < (int)(sizeof(kRide3Stores) / sizeof(kRide3Stores[0])); i++)
-            WriteImmFloat(kRide3Stores[i], kRideStoreOp, sizeof(kRideStoreOp), ride3, "live ride3");
-        for (int i = 0; i < (int)(sizeof(kRide15Stores) / sizeof(kRide15Stores[0])); i++)
-            WriteImmFloat(kRide15Stores[i], kRideStoreOp, sizeof(kRideStoreOp), ride15, "live ride1.5");
     }
 
     if (g_block) {
@@ -849,11 +760,15 @@ static void ApplyLiveProfile(float work, float freeH, float station, float ride,
         float secTicks = (float)((double)600.0 * (ride / (double)VANILLA_RIDE_MAX));
         float freeEnd = (float)((double)g_baseFreeEnd * (freeAct / (double)VANILLA_FREE_ACTIVITY));
         float freeGate = (float)((double)g_baseFreeGate * (freeAct / (double)VANILLA_FREE_ACTIVITY));
+        float workRate = VANILLA_WORK_HOURS / work;
+        float freeRate = VANILLA_FREE_HOURS / freeH;
         memcpy(g_block + SLOT_CMP_STN, &stnTicks, 4);
         memcpy(g_block + SLOT_CMP_VEH, &vehTicks, 4);
         memcpy(g_block + SLOT_CMP_SEC, &secTicks, 4);
         memcpy(g_block + SLOT_CMP_FEND, &freeEnd, 4);
         memcpy(g_block + SLOT_CMP_FGATE, &freeGate, 4);
+        memcpy(g_block + SLOT_WORK_RATE, &workRate, 4);
+        memcpy(g_block + SLOT_FREE_RATE, &freeRate, 4);
         FlushInstructionCache(GetCurrentProcess(), g_block, BLOCK_SIZE);
     }
 
@@ -891,15 +806,15 @@ static void SyncMandates(void* game)
     if (g_diag >= 2)
         DiagResearchDump(game, "mask-change");
 
-    float work = VANILLA_WORK_HOURS;
-    float freeH = VANILLA_FREE_HOURS;
-    float station = VANILLA_STATION_WAIT;
-    float ride = VANILLA_RIDE_MAX;
-    float ride2 = VANILLA_RIDE_2;
-    float ride3 = VANILLA_RIDE_3;
-    float ride15 = VANILLA_RIDE_15;
-    float soft = VANILLA_TRAVEL_SOFT;
-    float type4 = VANILLA_TRAVEL_TYPE4;
+    float work = g_defaults.workHours;
+    float freeH = g_defaults.freeHours;
+    float station = g_defaults.stationWait;
+    float ride = g_defaults.rideMax;
+    float ride2 = g_defaults.ride2;
+    float ride3 = g_defaults.ride3;
+    float ride15 = g_defaults.ride15;
+    float soft = g_defaults.travelSoft;
+    float type4 = g_defaults.travelType4;
     float freeAct = g_targets.freeActivity;
 
     if ((mask & M_EXTENDED) && !(mask & M_STANDARD)) {
@@ -991,33 +906,6 @@ static bool NearEnough(const BYTE* from, const BYTE* to)
     return d >= (__int64)INT_MIN && d <= (__int64)INT_MAX;
 }
 
-static bool PatchImmStore(DWORD siteRva, const BYTE* op, size_t opLen,
-                          float vanilla, float value, const char* label)
-{
-    BYTE* site = g_exeBase + siteRva;
-    if (memcmp(site, op, opLen) != 0)
-    {
-        Logf("suntime  %s: rva 0x%X opcode mismatch - refusing", label, siteRva);
-        return false;
-    }
-    float now = *(const float*)(site + opLen);
-    if (now != vanilla)
-    {
-        Logf("suntime  %s: rva 0x%X holds %.6f, expected %.6f - refusing",
-             label, siteRva, now, vanilla);
-        return false;
-    }
-    if (value == vanilla)
-    {
-        Logf("suntime  %s leave %.4f  rva 0x%X", label, vanilla, siteRva);
-        return true;
-    }
-    if (!WriteCode(site + opLen, &value, sizeof(value), label))
-        return false;
-    Logf("suntime  %s %.4f -> %.4f  rva 0x%X", label, vanilla, value, siteRva);
-    return true;
-}
-
 static bool PatchUiDenom(DWORD siteRva, int vanilla, int value, const char* label)
 {
     BYTE* site = g_exeBase + siteRva;
@@ -1083,12 +971,6 @@ static bool RepointRipFloat(DWORD siteRva, DWORD constRva, float vanilla,
     Logf("suntime  %s %.4f -> %.4f  %s 0x%X -> %p",
          label, vanilla, value, RipOpName(op), siteRva, slot);
     return true;
-}
-
-static bool RepointLoad(DWORD siteRva, DWORD constRva, float vanilla,
-                        float* slot, float value, const char* label)
-{
-    return RepointRipFloat(siteRva, constRva, vanilla, slot, value, 0x10, label);
 }
 
 struct Sig {
@@ -1228,6 +1110,13 @@ static void EmitComissSlot(BYTE* at, const BYTE* slot)
     memcpy(at + 3, &d, 4);
 }
 
+static void EmitMulssSlot(BYTE* at, const BYTE* slot)
+{
+    int d = (int)(slot - (at + 8));
+    at[0] = 0xF3; at[1] = 0x0F; at[2] = 0x59; at[3] = 0x05;
+    memcpy(at + 4, &d, 4);
+}
+
 static void EmitJmp(BYTE* at, const BYTE* to)
 {
     int d = (int)(to - (at + 5));
@@ -1298,6 +1187,38 @@ static void ReadSettings()
               g_diag, g_diagIntervalMs, g_mandates, g_loreFriendly, g_uiLangOverride);
     }
 
+    float defWork = ReadFloatIni(ini, "default_work_hours", VANILLA_WORK_HOURS);
+    float defFree = ReadFloatIni(ini, "default_free_hours", VANILLA_FREE_HOURS);
+    float defWait = ReadFloatIni(ini, "default_station_wait_hours", VANILLA_STATION_WAIT);
+    float defRide = ReadFloatIni(ini, "default_vehicle_ride_hours", VANILLA_RIDE_MAX);
+    float defSoft = ReadFloatIni(ini, "default_travel_soft_hours", VANILLA_TRAVEL_SOFT);
+
+    ClampPos(defWork, VANILLA_WORK_HOURS, "default_work_hours");
+    if (defWork >= DAY_HOURS) {
+        Logf("suntime  default_work_hours >= 24 - falling back to 8");
+        defWork = VANILLA_WORK_HOURS;
+    }
+    ClampPos(defFree, DAY_HOURS - defWork, "default_free_hours");
+    ClampPos(defWait, VANILLA_STATION_WAIT, "default_station_wait_hours");
+    ClampPos(defRide, VANILLA_RIDE_MAX, "default_vehicle_ride_hours");
+    ClampPos(defSoft, VANILLA_TRAVEL_SOFT, "default_travel_soft_hours");
+
+    float defSum = defWork + defFree;
+    if (fabsf(defSum - DAY_HOURS) > 0.05f)
+        Logf("suntime  warning: default work+free = %.2fh (not 24)", defSum);
+
+    const float defRideScale = defRide / VANILLA_RIDE_MAX;
+    const float defSoftScale = defSoft / VANILLA_TRAVEL_SOFT;
+    g_defaults.workHours = defWork;
+    g_defaults.freeHours = defFree;
+    g_defaults.stationWait = defWait;
+    g_defaults.rideMax = defRide;
+    g_defaults.ride2 = VANILLA_RIDE_2 * defRideScale;
+    g_defaults.ride3 = VANILLA_RIDE_3 * defRideScale;
+    g_defaults.ride15 = VANILLA_RIDE_15 * defRideScale;
+    g_defaults.travelSoft = defSoft;
+    g_defaults.travelType4 = VANILLA_TRAVEL_TYPE4 * defSoftScale;
+
     g_workHours = ReadFloatIni(ini, "adjusted_work_hours", g_workHours);
     g_freeHours = ReadFloatIni(ini, "adjusted_free_hours", g_freeHours);
     g_stationWait = ReadFloatIni(ini, "adjusted_station_wait_hours", g_stationWait);
@@ -1327,6 +1248,7 @@ static void ReadSettings()
     if (fabsf(sum - DAY_HOURS) > 0.05f)
         Logf("suntime  warning: work+free = %.2fh (not 24)", sum);
 
+    g_defaults.freeActivity = g_freeActivity;
     g_targets.workHours = g_workHours;
     g_targets.freeHours = g_freeHours;
     g_targets.stationWait = g_stationWait;
@@ -1342,17 +1264,18 @@ static void ReadSettings()
 
     if (g_mandates) {
 
-        g_workHours = VANILLA_WORK_HOURS;
-        g_freeHours = VANILLA_FREE_HOURS;
-        g_stationWait = VANILLA_STATION_WAIT;
-        g_rideMax = VANILLA_RIDE_MAX;
-        g_ride2 = VANILLA_RIDE_2;
-        g_ride3 = VANILLA_RIDE_3;
-        g_ride15 = VANILLA_RIDE_15;
-        g_travelSoft = VANILLA_TRAVEL_SOFT;
-        g_travelType4 = VANILLA_TRAVEL_TYPE4;
-        Logf("suntime  HQ mandates — vanilla until directives complete "
-             "(targets work=%.1f wait=%.1f ride=%.1f soft=%.1f)",
+        g_workHours = g_defaults.workHours;
+        g_freeHours = g_defaults.freeHours;
+        g_stationWait = g_defaults.stationWait;
+        g_rideMax = g_defaults.rideMax;
+        g_ride2 = g_defaults.ride2;
+        g_ride3 = g_defaults.ride3;
+        g_ride15 = g_defaults.ride15;
+        g_travelSoft = g_defaults.travelSoft;
+        g_travelType4 = g_defaults.travelType4;
+        Logf("suntime  HQ mandates — baseline work=%.1f wait=%.1f ride=%.1f soft=%.1f "
+             "-> targets work=%.1f wait=%.1f ride=%.1f soft=%.1f",
+             g_defaults.workHours, g_defaults.stationWait, g_defaults.rideMax, g_defaults.travelSoft,
              g_targets.workHours, g_targets.stationWait, g_targets.rideMax, g_targets.travelSoft);
     } else {
         Logf("suntime  always_on — applying adjusted hours immediately");
@@ -1384,11 +1307,15 @@ static int PatchLiveCompares()
     BYTE* vehicleCmp = Locate(&kPatVehicleCmp, textLo, textSize);
     BYTE* freeEnd = Locate(&kPatFreeEnd, textLo, textSize);
     BYTE* freeGate = Locate(&kPatFreeGate, textLo, textSize);
+    BYTE* workTick = Locate(&kPatWorkTick, textLo, textSize);
+    BYTE* freeTick = Locate(&kPatFreeTick, textLo, textSize);
     BYTE* loads = Locate(&kPatLoads, textLo, textSize);
     BYTE* xmm8Load = loads ? loads + kXmm8LoadOff : nullptr;
 
     BYTE* hint = stationCmp ? stationCmp
                : vehicleCmp ? vehicleCmp
+               : workTick ? workTick
+               : freeTick ? freeTick
                : freeEnd ? freeEnd : freeGate;
 
     float base60 = 0.0f;
@@ -1571,6 +1498,125 @@ static int PatchLiveCompares()
                 }
             }
         }
+    }
+
+    if (workTick)
+    {
+        const float workRate = VANILLA_WORK_HOURS / g_workHours;
+        const bool workChange = fabsf(workRate - 1.0f) > 1e-6f;
+        if (!workChange && !needLiveSlots)
+        {
+            Logf("suntime  work shift tick       leave 1.0000 (%.1f h)", (double)g_workHours);
+            applied++;
+        }
+        else
+        {
+            BYTE* b = EnsureBlock(hint ? hint : workTick);
+            if (b)
+            {
+                BYTE* c = b + CAVE_WORK_TICK;
+                BYTE* backTo = workTick + kWorkTickLen;
+                if (!NearEnough(workTick + 5, c) ||
+                    !NearEnough(c + 20 + 5, backTo) ||
+                    !NearEnough(c + 4 + 8, b + SLOT_WORK_RATE))
+                {
+                    Logf("suntime  work shift tick: cave out of jump range");
+                }
+                else
+                {
+                    memcpy(b + SLOT_WORK_RATE, &workRate, 4);
+                    const BYTE mulDt[4] = { 0xF3, 0x0F, 0x59, 0xC6 };
+                    const BYTE addW[8]  = { 0xF3, 0x0F, 0x58, 0x83, 0x90, 0x00, 0x00, 0x00 };
+                    memcpy(c + 0, mulDt, 4);
+                    EmitMulssSlot(c + 4, b + SLOT_WORK_RATE);
+                    memcpy(c + 12, addW, 8);
+                    EmitJmp(c + 20, backTo);
+                    FlushInstructionCache(GetCurrentProcess(), b, BLOCK_SIZE);
+
+                    BYTE jmp[kWorkTickLen] = {
+                        0xE9, 0, 0, 0, 0, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90};
+                    int fwd = (int)(c - (workTick + 5));
+                    memcpy(jmp + 1, &fwd, 4);
+                    if (WriteCode(workTick, jmp, sizeof(jmp), "work shift tick"))
+                    {
+                        applied++;
+                        if (!workChange && needLiveSlots)
+                            Logf("suntime  work shift tick       rate 1.0000 (vanilla, mandate-ready)");
+                        else
+                            Logf("suntime  work shift tick       rate 1.0000 -> %.4f (%.1f h)",
+                                 (double)workRate, (double)g_workHours);
+                    }
+                }
+            }
+        }
+    }
+
+    if (freeTick)
+    {
+        const float freeRate = VANILLA_FREE_HOURS / g_freeHours;
+        const bool freeTickChange = fabsf(freeRate - 1.0f) > 1e-6f;
+        if (!freeTickChange && !needLiveSlots)
+        {
+            Logf("suntime  free time tick        leave 1.0000 (%.1f h)", (double)g_freeHours);
+            applied++;
+        }
+        else
+        {
+            BYTE* b = EnsureBlock(hint ? hint : freeTick);
+            if (b)
+            {
+                BYTE* c = b + CAVE_FREE_TICK;
+                BYTE* backTo = freeTick + kFreeTickLen;
+                if (!NearEnough(freeTick + 5, c) ||
+                    !NearEnough(c + 18 + 5, backTo) ||
+                    !NearEnough(c + 0 + 8, b + SLOT_FREE_RATE))
+                {
+                    Logf("suntime  free time tick: cave out of jump range");
+                }
+                else
+                {
+                    memcpy(b + SLOT_FREE_RATE, &freeRate, 4);
+                    const BYTE addF[5] = { 0xF3, 0x0F, 0x58, 0x43, 0x30 };
+                    const BYTE movF[5] = { 0xF3, 0x0F, 0x11, 0x43, 0x30 };
+                    EmitMulssSlot(c + 0, b + SLOT_FREE_RATE);
+                    memcpy(c + 8, addF, 5);
+                    memcpy(c + 13, movF, 5);
+                    EmitJmp(c + 18, backTo);
+                    FlushInstructionCache(GetCurrentProcess(), b, BLOCK_SIZE);
+
+                    BYTE jmp[kFreeTickLen] = {
+                        0xE9, 0, 0, 0, 0, 0x90, 0x90, 0x90, 0x90, 0x90};
+                    int fwd = (int)(c - (freeTick + 5));
+                    memcpy(jmp + 1, &fwd, 4);
+                    if (WriteCode(freeTick, jmp, sizeof(jmp), "free time tick"))
+                    {
+                        applied++;
+                        if (!freeTickChange && needLiveSlots)
+                            Logf("suntime  free time tick        rate 1.0000 (vanilla, mandate-ready)");
+                        else
+                            Logf("suntime  free time tick        rate 1.0000 -> %.4f (%.1f h)",
+                                 (double)freeRate, (double)g_freeHours);
+                    }
+                }
+            }
+        }
+    }
+
+    if (g_block)
+    {
+        float stnV = (float)((double)g_baseStnTicks * stationRatio);
+        float vehV = (float)((double)g_baseVehTicks * vehicleRatio);
+        float feV  = (float)((double)g_baseFreeEnd * freeRatio);
+        float fgV  = (float)((double)g_baseFreeGate * freeRatio);
+        float wrV  = VANILLA_WORK_HOURS / g_workHours;
+        float frV  = VANILLA_FREE_HOURS / g_freeHours;
+        memcpy(g_block + SLOT_CMP_STN, &stnV, 4);
+        memcpy(g_block + SLOT_CMP_VEH, &vehV, 4);
+        memcpy(g_block + SLOT_CMP_FEND, &feV, 4);
+        memcpy(g_block + SLOT_CMP_FGATE, &fgV, 4);
+        memcpy(g_block + SLOT_WORK_RATE, &wrV, 4);
+        memcpy(g_block + SLOT_FREE_RATE, &frV, 4);
+        FlushInstructionCache(GetCurrentProcess(), g_block, BLOCK_SIZE);
     }
 
     if (have60 || g_baseVehTicks > 0.0f)
@@ -1882,8 +1928,8 @@ static const char* const kMandateIconFiles[] = {
 };
 
 static char    g_researchVfsDir[MAX_PATH];
-static char    g_redirectScratchA[MAX_PATH];
-static wchar_t g_redirectScratchW[MAX_PATH];
+static thread_local char    g_redirectScratchA[MAX_PATH];
+static thread_local wchar_t g_redirectScratchW[MAX_PATH];
 
 static bool PathTailEqualsIgnoreSlashA(const char* path, const char* suf)
 {
@@ -2461,7 +2507,7 @@ extern "C" __declspec(dllexport) int TsmPluginInit(const TsmHost* host, TsmPlugi
 {
     TsmBind(host);
     info->name    = "suntime";
-    info->version = "1.6.3-1.2.0.9";
+    info->version = "1.6.4-1.2.0.9";
 
     ReadSettings();
     if (!g_enabled)
@@ -2485,9 +2531,6 @@ static int StartInner(void)
         return 0;
     }
 
-    const float workFrac = g_workHours / DAY_HOURS;
-    const float freeFrac = g_freeHours / DAY_HOURS;
-
     Logf("suntime  Sun's Time Tweaks: work=%.1fh free=%.1fh wait=%.1f ride=%.1f "
          "soft=%.1f freeAct=%.1fh live=%d",
          g_workHours, g_freeHours, g_stationWait, g_rideMax, g_travelSoft,
@@ -2499,108 +2542,18 @@ static int StartInner(void)
         Logf("suntime  AllocNear failed - inactive");
         return 1;
     }
-    g_slot[SLOT_WORK]        = workFrac;
-    g_slot[SLOT_FREE]        = freeFrac;
-    g_slot[SLOT_SOFT]        = g_travelSoft;
-    g_slot[SLOT_TYPE4]       = g_travelType4;
     g_slot[SLOT_UI_WORK]     = g_workHours;
     g_slot[SLOT_UI_FREE]     = g_freeHours;
     g_slot[SLOT_UI_RIDE]     = g_rideMax;
     g_slot[SLOT_UI_WAIT60]   = 60.0f;
 
     int done = 0;
-    char label[40];
 
     if (g_patchLive)
         done += PatchLiveCompares();
 
     g_slot[SLOT_UI_RIDE_DIV] = (float)((double)g_baseVehTicks *
                                        (g_rideMax / (double)VANILLA_RIDE_MAX));
-
-    for (int i = 0; i < (int)(sizeof(kWorkStores) / sizeof(kWorkStores[0])); i++)
-    {
-        _snprintf_s(label, sizeof(label), _TRUNCATE, "work store %d", i);
-        if (PatchImmStore(kWorkStores[i], kSchedStoreOp, sizeof(kSchedStoreOp),
-                          kVanillaWorkFrac, workFrac, label))
-            done++;
-    }
-    for (int i = 0; i < (int)(sizeof(kFreeStores) / sizeof(kFreeStores[0])); i++)
-    {
-        _snprintf_s(label, sizeof(label), _TRUNCATE, "free store %d", i);
-        if (PatchImmStore(kFreeStores[i], kSchedStoreOp, sizeof(kSchedStoreOp),
-                          kVanillaFreeFrac, freeFrac, label))
-            done++;
-    }
-    for (int i = 0; i < (int)(sizeof(kWorkLoads) / sizeof(kWorkLoads[0])); i++)
-    {
-        _snprintf_s(label, sizeof(label), _TRUNCATE, "work load %d", i);
-        if (RepointLoad(kWorkLoads[i], RVA_WORK_FRAC, kVanillaWorkFrac,
-                        &g_slot[SLOT_WORK], workFrac, label))
-            done++;
-    }
-    for (int i = 0; i < (int)(sizeof(kFreeLoads) / sizeof(kFreeLoads[0])); i++)
-    {
-        _snprintf_s(label, sizeof(label), _TRUNCATE, "free load %d", i);
-        if (RepointLoad(kFreeLoads[i], RVA_FREE_FRAC, kVanillaFreeFrac,
-                        &g_slot[SLOT_FREE], freeFrac, label))
-            done++;
-    }
-
-    for (int i = 0; i < (int)(sizeof(kStationStores) / sizeof(kStationStores[0])); i++)
-    {
-        _snprintf_s(label, sizeof(label), _TRUNCATE, "station store %d", i);
-        if (PatchImmStore(kStationStores[i], kStationStoreOp, sizeof(kStationStoreOp),
-                          VANILLA_STATION_WAIT, g_stationWait, label))
-            done++;
-    }
-    for (int i = 0; i < (int)(sizeof(kRideMaxStores) / sizeof(kRideMaxStores[0])); i++)
-    {
-        _snprintf_s(label, sizeof(label), _TRUNCATE, "ride4 store %d", i);
-        if (PatchImmStore(kRideMaxStores[i], kRideStoreOp, sizeof(kRideStoreOp),
-                          VANILLA_RIDE_MAX, g_rideMax, label))
-            done++;
-    }
-    if (g_patchAlts)
-    {
-        for (int i = 0; i < (int)(sizeof(kRide2Stores) / sizeof(kRide2Stores[0])); i++)
-        {
-            _snprintf_s(label, sizeof(label), _TRUNCATE, "ride2 store %d", i);
-            if (PatchImmStore(kRide2Stores[i], kRideStoreOp, sizeof(kRideStoreOp),
-                              VANILLA_RIDE_2, g_ride2, label))
-                done++;
-        }
-        for (int i = 0; i < (int)(sizeof(kRide3Stores) / sizeof(kRide3Stores[0])); i++)
-        {
-            _snprintf_s(label, sizeof(label), _TRUNCATE, "ride3 store %d", i);
-            if (PatchImmStore(kRide3Stores[i], kRideStoreOp, sizeof(kRideStoreOp),
-                              VANILLA_RIDE_3, g_ride3, label))
-                done++;
-        }
-        for (int i = 0; i < (int)(sizeof(kRide15Stores) / sizeof(kRide15Stores[0])); i++)
-        {
-            _snprintf_s(label, sizeof(label), _TRUNCATE, "ride1.5 store %d", i);
-            if (PatchImmStore(kRide15Stores[i], kRideStoreOp, sizeof(kRideStoreOp),
-                              VANILLA_RIDE_15, g_ride15, label))
-                done++;
-        }
-    }
-    for (int i = 0; i < (int)(sizeof(kTravelSoftLoads) / sizeof(kTravelSoftLoads[0])); i++)
-    {
-        _snprintf_s(label, sizeof(label), _TRUNCATE, "soft load %d", i);
-        if (RepointLoad(kTravelSoftLoads[i], RVA_TRAVEL_SOFT, VANILLA_TRAVEL_SOFT,
-                        &g_slot[SLOT_SOFT], g_travelSoft, label))
-            done++;
-    }
-    if (g_patchType4)
-    {
-        for (int i = 0; i < (int)(sizeof(kTravelType4Loads) / sizeof(kTravelType4Loads[0])); i++)
-        {
-            _snprintf_s(label, sizeof(label), _TRUNCATE, "type4 load %d", i);
-            if (RepointLoad(kTravelType4Loads[i], RVA_TRAVEL_TYPE4, VANILLA_TRAVEL_TYPE4,
-                            &g_slot[SLOT_TYPE4], g_travelType4, label))
-                done++;
-        }
-    }
 
     if (g_patchUi)
     {
